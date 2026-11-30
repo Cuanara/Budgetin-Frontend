@@ -77,6 +77,7 @@ export const useTransactionHistory = () => {
     tab,
     setTab,
     activeCategory: filter.category,
+    hasActiveFilter: Boolean(filter.from || filter.to || filter.category),
     draft,
     setDraft,
     isFilterOpen,

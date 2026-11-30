@@ -7,6 +7,12 @@ interface Props {
   onSelect: (id: string) => void
 }
 
+const amountColor = (isIncome: boolean) =>
+  isIncome ? 'text-[#17613D]' : 'text-[#D94B26]'
+
+const typeLabel = (isIncome: boolean) =>
+  isIncome ? 'Pemasukan' : 'Pengeluaran'
+
 const TransactionTable = ({ rows, onSelect }: Props) => {
   if (rows.length === 0) {
     return (
@@ -23,105 +29,113 @@ const TransactionTable = ({ rows, onSelect }: Props) => {
 
   return (
     <div className="mt-3 min-w-0">
-
-      {/* MOBILE VIEW */}
-      <div className="md:hidden">
+      {/* HP dan tablet: daftar kartu. Sidebar sudah tampil mulai md,
+          jadi tabel baru muat nyaman mulai lg. */}
+      <ul className="lg:hidden">
         {rows.map((t) => {
           const isIncome = t.type === 'income'
+          const note = t.notes || t.title
 
           return (
-            <button
+            <li
               key={t.id}
-              type="button"
-              onClick={() => onSelect(t.id)}
-              className="flex w-full min-w-0 items-start justify-between gap-2 border-b border-[#EDF1ED] px-1 py-3 text-left transition hover:bg-[#F8FBF8] last:border-b-0"
+              className="border-b border-[#EDF1ED] last:border-b-0"
             >
-              {/* Informasi Transaksi */}
-              <div className="min-w-0 flex-1">
-
-                <p className="truncate text-[11px] font-semibold leading-4 text-[#26382D]">
-                  {t.notes || t.title}
-                </p>
-
-                <p className="mt-0.5 text-[9px] leading-3 text-gray-400">
-                  {formatTxDate(t.date)}
-                </p>
-
-                {/* Label */}
-                <div className="mt-1.5 flex flex-wrap items-center gap-1">
-                  <span
-                    className={`rounded-full px-2 py-1 text-[8px] leading-none ${
-                      isIncome
-                        ? 'bg-[#E8F4EC] text-[#286344]'
-                        : 'bg-[#F1F5F2] text-[#52675A]'
-                    }`}
-                  >
-                    {isIncome ? 'Pemasukan' : 'Pengeluaran'}
-                  </span>
-
-                  <span className="rounded-full bg-[#F1F5F2] px-2 py-1 text-[8px] leading-none text-[#52675A]">
-                    {t.category}
-                  </span>
-                </div>
-              </div>
-
-              {/* Nominal */}
-              <p
-                className={`shrink-0 whitespace-nowrap pt-0.5 text-[10px] font-medium ${
-                  isIncome ? 'text-[#17613D]' : 'text-[#D94B26]'
-                }`}
+              <button
+                type="button"
+                onClick={() => onSelect(t.id)}
+                className="group flex w-full min-w-0 cursor-pointer items-start justify-between gap-3 rounded-2xl px-3.5 py-4 text-left transition hover:bg-[#F1F7F3] active:bg-[#F1F7F3] focus-visible:bg-[#F1F7F3] focus-visible:outline-2 focus-visible:outline-[#0B3B24]"
               >
-                {isIncome ? '+' : '-'}
-                {formatRupiah(t.amount)}
-              </p>
-            </button>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-base font-medium text-[#111C16]">
+                    {note}
+                  </p>
+                  <p className="mt-1 text-xs text-gray-500">
+                    {formatTxDate(t.date)}
+                  </p>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-[#EDF3EE] px-3 py-1.5 text-xs leading-none text-[#26382D] transition group-hover:bg-white group-active:bg-white group-focus-visible:bg-white">
+                      {typeLabel(isIncome)}
+                    </span>
+                    <span className="rounded-full bg-[#EDF3EE] px-3 py-1.5 text-xs leading-none text-[#26382D] transition group-hover:bg-white group-active:bg-white group-focus-visible:bg-white">
+                      {t.category}
+                    </span>
+                  </div>
+                </div>
+
+                <p
+                  className={`shrink-0 whitespace-nowrap pt-0.5 text-sm font-medium tabular-nums ${amountColor(isIncome)}`}
+                >
+                  {isIncome ? '+' : '-'}
+                  {formatRupiah(t.amount)}
+                </p>
+              </button>
+            </li>
           )
         })}
-      </div>
+      </ul>
 
-      {/* TABLET AND DESKTOP VIEW */}
-      <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[600px] text-left text-xs">
+      {/* Desktop: tabel dengan lebar kolom tetap supaya header dan isi sejajar */}
+      <div className="hidden lg:block">
+        <table className="w-full table-fixed text-left text-xs xl:text-sm">
+          <colgroup>
+            <col className="w-[17%]" />
+            <col className="w-[27%]" />
+            <col className="w-[19%]" />
+            <col className="w-[17%]" />
+            <col className="w-[20%]" />
+          </colgroup>
+
           <thead>
             <tr className="border-b border-[#EDF1ED] text-gray-500">
-              <th className="px-3 py-4 font-medium">Tanggal</th>
-              <th className="px-3 py-4 font-medium">Catatan</th>
-              <th className="px-3 py-4 font-medium">Jenis Transaksi</th>
-              <th className="px-3 py-4 font-medium">Kategori</th>
-              <th className="px-3 py-4 text-right font-medium">Nominal</th>
+              <th className="px-3 py-3.5 font-medium">Tanggal</th>
+              <th className="px-3 py-3.5 font-medium">Catatan</th>
+              <th className="px-3 py-3.5 font-medium">Jenis Transaksi</th>
+              <th className="px-3 py-3.5 font-medium">Kategori</th>
+              <th className="px-3 py-3.5 text-right font-medium">Nominal</th>
             </tr>
           </thead>
 
           <tbody>
             {rows.map((t) => {
               const isIncome = t.type === 'income'
+              const note = t.notes || t.title
 
               return (
                 <tr
                   key={t.id}
+                  tabIndex={0}
                   onClick={() => onSelect(t.id)}
-                  className="cursor-pointer border-b border-[#EDF1ED] transition hover:bg-[#F8FBF8] last:border-b-0"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      onSelect(t.id)
+                    }
+                  }}
+                  className="cursor-pointer border-b border-[#EDF1ED] outline-none transition hover:bg-[#F8FBF8] focus-visible:bg-[#F8FBF8] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0B3B24] last:border-b-0"
                 >
                   <td className="whitespace-nowrap px-3 py-4 text-gray-500">
                     {formatTxDate(t.date)}
                   </td>
 
-                  <td className="max-w-[200px] truncate px-3 py-4 text-[#26382D]">
-                    {t.notes || t.title}
+                  <td
+                    title={note}
+                    className="truncate px-3 py-4 text-[#26382D]"
+                  >
+                    {note}
                   </td>
 
-                  <td className="px-3 py-4 text-gray-600">
-                    {isIncome ? 'Pemasukan' : 'Pengeluaran'}
+                  <td className="truncate px-3 py-4 text-gray-600">
+                    {typeLabel(isIncome)}
                   </td>
 
-                  <td className="px-3 py-4 text-gray-600">
+                  <td className="truncate px-3 py-4 text-gray-600">
                     {t.category}
                   </td>
 
                   <td
-                    className={`whitespace-nowrap px-3 py-4 text-right font-medium ${
-                      isIncome ? 'text-[#17613D]' : 'text-[#D94B26]'
-                    }`}
+                    className={`whitespace-nowrap px-3 py-4 text-right font-medium tabular-nums ${amountColor(isIncome)}`}
                   >
                     {isIncome ? '+' : '-'}
                     {formatRupiah(t.amount)}
