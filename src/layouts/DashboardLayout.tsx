@@ -1,4 +1,5 @@
 
+import { useNotificationRealtime } from '../features/notifications/hooks/useNotificationRealtime'
 import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { Menu } from 'lucide-react'
@@ -8,6 +9,8 @@ import { useProfile } from '../hooks/useProfile'
 import type { UserProfile } from '../types/profile'
 
 const DashboardLayout = () => {
+  useNotificationRealtime()
+
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const profile = useProfile()
 

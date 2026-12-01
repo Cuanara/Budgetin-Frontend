@@ -2,14 +2,17 @@ import { API_PATHS } from '../constants/api'
 import type {
   ApiNotification,
   AppNotification,
+  BroadcastNotificationPayload,
   NotificationType,
   Paginated,
 } from '../types/notification'
 import { apiClient } from './apiClient'
 
-// type dari BE (nama class notifikasi) -> type di FE
+// type dari BE -> type di FE
+// (REST lama: nama class, notifikasi baru & siaran realtime: snake_case)
 const TYPE_MAP: Record<string, NotificationType> = {
   WishlistDelayEnded: 'delayEnd',
+  wishlist_delay_ended: 'delayEnd',
 }
 
 const DEFAULT_TITLE: Record<NotificationType, string> = {
@@ -42,6 +45,22 @@ function toAppNotification(n: ApiNotification): AppNotification {
     daysAgo,
     time: `${pad(created.getHours())}.${pad(created.getMinutes())}`,
     read: n.is_read,
+  }
+}
+
+// notifikasi yang masuk lewat WebSocket: baru saja dibuat, belum dibaca
+export function fromBroadcast(p: BroadcastNotificationPayload): AppNotification {
+  const type = TYPE_MAP[p.type] ?? 'general'
+  const now = new Date()
+
+  return {
+    id: p.id,
+    type,
+    title: p.title ?? DEFAULT_TITLE[type],
+    message: p.message ?? '',
+    daysAgo: 0,
+    time: `${pad(now.getHours())}.${pad(now.getMinutes())}`,
+    read: false,
   }
 }
 
