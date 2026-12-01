@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   useNotificationStore,
@@ -24,10 +24,16 @@ const groups = [
 export const useNotificationsPage = () => {
   const navigate = useNavigate()
   const items = useNotificationStore((s) => s.items)
+  const unread = useNotificationStore((s) => s.unreadCount)
+  const fetchNotifications = useNotificationStore((s) => s.fetchNotifications)
   const markAllAsRead = useNotificationStore((s) => s.markAllAsRead)
   const [active, setActive] = useState('Semua')
 
-  const unread = items.filter((n) => !n.read).length
+  // muat ulang dari BE setiap halaman dibuka
+  useEffect(() => {
+    void fetchNotifications()
+  }, [fetchNotifications])
+
   const activeFilter = filters.find((f) => f.label === active) ?? filters[0]
   const filtered = items.filter(activeFilter.match)
 
