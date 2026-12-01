@@ -11,6 +11,7 @@ const icons = {
   balance: CircleCheck,
   transaction: ArrowUpDown,
   budget: TriangleAlert,
+  general: Bell,
 }
 
 interface Props {

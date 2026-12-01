@@ -10,6 +10,9 @@ export const API_PATHS = {
   budgets: '/budgets',
   budgetAllocations: '/budgets/allocations',
   budgetRollover: '/budgets/rollover',
+  notifications: '/notifications',
+  notificationsUnreadCount: '/notifications/unread-count',
+  notificationsReadAll: '/notifications/read-all',
 } as const
 
 // endpoint yang tidak boleh memicu auto-refresh saat 401
