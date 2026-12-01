@@ -8,6 +8,8 @@ import type {
 import {
   amountFromPercent,
   buildTakeFromOptions,
+  getAvailablePercent,
+  getShortfallPercent,
   getTotalPercent,
 } from '../../../utils/budget'
 import { validateAddCategory } from '../schemas/category.schema'
@@ -37,9 +39,12 @@ export const useAddCategoryForm = ({
 
   const percentValue = Number(values.percent) || 0
 
+  const availablePercent = getAvailablePercent(categories)
+  const shortfall = getShortfallPercent(categories, percentValue)
+
   const options = useMemo(
-    () => buildTakeFromOptions(categories, percentValue, income),
-    [categories, percentValue, income],
+    () => buildTakeFromOptions(categories, shortfall, income),
+    [categories, shortfall, income],
   )
 
   const donor = options.find((o) => o.id === values.takeFromId)
@@ -50,8 +55,12 @@ export const useAddCategoryForm = ({
       ? amountFromPercent(income, donor.currentPercent)
       : 0,
     amount: amountFromPercent(income, percentValue),
-    total: getTotalPercent(categories),
-    canPreview: Boolean(donor?.isEnabled) && percentValue > 0,
+    total:
+      Math.round(
+        (getTotalPercent(categories) + percentValue - shortfall) * 100,
+      ) / 100,
+    canPreview:
+      percentValue > 0 && (shortfall === 0 || Boolean(donor?.isEnabled)),
   }
 
   const setName = (name: string) => {
@@ -84,7 +93,7 @@ export const useAddCategoryForm = ({
       const saved = await onSubmit({
         name: values.name,
         percent: Number(values.percent),
-        takeFromId: values.takeFromId,
+        takeFromId: shortfall > 0 ? values.takeFromId : '',
       })
       if (saved) onClose()
     } finally {
@@ -97,6 +106,8 @@ export const useAddCategoryForm = ({
     errors,
     options,
     percentValue,
+    availablePercent,
+    shortfall,
     preview,
     submitting,
     setName,
