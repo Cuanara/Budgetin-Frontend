@@ -45,6 +45,16 @@ const pickColor = (categories: BudgetCategory[]): string => {
   )
 }
 
+/** Bagian jatah baru yang tidak tertutup sisa "Belum dialokasikan". */
+export const getShortfallPercent = (
+  categories: BudgetCategory[],
+  percent: number,
+): number =>
+  Math.max(
+    0,
+    Math.round((percent - getAvailablePercent(categories)) * 100) / 100,
+  )
+
 /** Daftar kategori yang bisa dikurangi jatahnya untuk kategori baru. */
 export const buildTakeFromOptions = (
   categories: BudgetCategory[],
@@ -52,7 +62,7 @@ export const buildTakeFromOptions = (
   income: number,
 ): TakeFromOption[] =>
   categories.map((c) => {
-    const nextPercent = Math.max(0, c.percent - percent)
+    const nextPercent = Math.max(0, Math.round((c.percent - percent) * 100) / 100)
     return {
       id: c.id,
       name: c.name,
@@ -107,6 +117,7 @@ export const removeCategory = (
     c.id === receiver.id ? { ...c, percent: c.percent + target.percent } : c,
   )
 }
+
 /** Ubah response API menjadi model yang dipakai UI. */
 export const mapBudgetToState = (budget: BudgetResponse): BudgetState => ({
   income: budget.total_income,

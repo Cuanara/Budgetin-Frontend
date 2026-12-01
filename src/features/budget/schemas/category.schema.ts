@@ -1,4 +1,5 @@
 import { MAX_CATEGORY_NAME_LENGTH } from '../../../constants/budget'
+import { getShortfallPercent } from '../../../utils/budget'
 import type {
   AddCategoryFormErrors,
   AddCategoryFormValues,
@@ -29,14 +30,19 @@ export const validateAddCategory = (
     errors.percent = 'Isi angka 1 sampai 100.'
   }
 
-  // backend: begitu sudah ada alokasi, sumber wajib dan seluruh jatah baru dipotong darinya
-  if (categories.length > 0) {
+  // backend: sisa yang belum dialokasikan dipakai dulu,
+  // kategori sumber hanya wajib untuk menutup kekurangannya
+  const shortfall = errors.percent
+    ? 0
+    : getShortfallPercent(categories, percent)
+
+  if (shortfall > 0) {
     const donor = categories.find((c) => c.id === values.takeFromId)
     if (!values.takeFromId) {
       errors.takeFromId = 'Pilih kategori yang jatahnya dikurangi.'
     } else if (!donor) {
       errors.takeFromId = 'Kategori tidak ditemukan.'
-    } else if (!errors.percent && donor.percent < percent) {
+    } else if (donor.percent < shortfall) {
       errors.takeFromId = `Jatah ${donor.name} hanya ${donor.percent}%.`
     }
   }

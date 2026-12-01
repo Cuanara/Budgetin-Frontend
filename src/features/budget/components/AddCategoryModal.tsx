@@ -117,8 +117,12 @@ const AddCategoryModal = ({ categories, income, onSubmit, onClose }: Props) => {
           </div>
         </div>
 
-        {/* hanya tampil kalau sudah ada kategori yang bisa dikurangi */}
-        {categories.length > 0 && (
+        <p className="mt-3 text-xs text-gray-500">
+          Belum dialokasikan: {form.availablePercent}%
+        </p>
+
+        {/* hanya tampil kalau sisa yang belum dialokasikan tidak cukup */}
+        {form.shortfall > 0 && (
           <>
             <label
               htmlFor={takeFromId}
@@ -127,14 +131,14 @@ const AddCategoryModal = ({ categories, income, onSubmit, onClose }: Props) => {
               Ambil jatahnya dari kategori
             </label>
             <p className="mb-1.5 text-xs text-gray-500">
-              Total jatah semua kategori harus 100%, jadi kategori yang kamu
-              pilih akan dikurangi.
+              Sisa yang belum dialokasikan kurang {form.shortfall}%, jadi
+              kategori yang kamu pilih akan dikurangi sebesar itu.
             </p>
             <TakeFromSelect
               id={takeFromId}
               options={options}
               value={values.takeFromId}
-              percent={percentValue}
+              percent={form.shortfall}
               hasError={Boolean(errors.takeFromId)}
               onChange={form.setTakeFromId}
             />
@@ -144,26 +148,28 @@ const AddCategoryModal = ({ categories, income, onSubmit, onClose }: Props) => {
           </>
         )}
 
-        {preview.canPreview && preview.donor && (
+        {preview.canPreview && (
           <div className="mt-4 rounded-xl border border-emerald-100 bg-surface p-3 text-xs md:p-4 md:text-[13px]">
             <p className="mb-2.5 text-sm font-medium text-gray-700">
               Setelah disimpan
             </p>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between gap-3">
-                <span className="min-w-0 truncate text-gray-500">
-                  {preview.donor.name}
-                </span>
-                <span className="shrink-0 whitespace-nowrap text-right text-gray-500">
-                  <span className="font-semibold text-[#0F1F17]">
-                    {preview.donor.currentPercent}% → {preview.donor.nextPercent}%
+              {form.shortfall > 0 && preview.donor && (
+                <div className="flex items-center justify-between gap-3">
+                  <span className="min-w-0 truncate text-gray-500">
+                    {preview.donor.name}
                   </span>
-                  {' · '}
-                  {formatRupiah(preview.donorAmountBefore)} →{' '}
-                  {formatRupiah(preview.donor.remainingAmount)}
-                </span>
-              </div>
+                  <span className="shrink-0 whitespace-nowrap text-right text-gray-500">
+                    <span className="font-semibold text-[#0F1F17]">
+                      {preview.donor.currentPercent}% → {preview.donor.nextPercent}%
+                    </span>
+                    {' · '}
+                    {formatRupiah(preview.donorAmountBefore)} →{' '}
+                    {formatRupiah(preview.donor.remainingAmount)}
+                  </span>
+                </div>
+              )}
 
               <div className="flex items-center justify-between gap-3">
                 <span className="flex min-w-0 items-center gap-2 text-gray-500">
@@ -197,7 +203,9 @@ const AddCategoryModal = ({ categories, income, onSubmit, onClose }: Props) => {
           <Button type="button" variant="outline" onClick={onClose}>
             Batal
           </Button>
-          <Button type="submit">Simpan kategori</Button>
+          <Button type="submit" disabled={form.submitting}>
+            {form.submitting ? 'Menyimpan...' : 'Simpan kategori'}
+          </Button>
         </div>
       </form>
     </Modal>
