@@ -7,15 +7,10 @@ import { NotificationItem } from './NotificationItem'
 export const NotificationBell = () => {
   const items = useNotificationStore((s) => s.items)
   const unread = useNotificationStore((s) => s.unreadCount)
-  const fetchNotifications = useNotificationStore((s) => s.fetchNotifications)
   const markAllAsRead = useNotificationStore((s) => s.markAllAsRead)
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
-  // ambil notifikasi dari BE saat bell pertama kali tampil
-  useEffect(() => {
-    void fetchNotifications()
-  }, [fetchNotifications])
 
   // tutup popup saat klik di luar atau tekan Esc
   useEffect(() => {

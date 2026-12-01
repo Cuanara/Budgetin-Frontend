@@ -10,6 +10,7 @@ interface NotificationState {
   unreadCount: number
   loading: boolean
   fetchNotifications: () => Promise<void>
+  addIncoming: (notification: AppNotification) => void // dari WebSocket
   markAsRead: (id: string) => Promise<void>
   markAllAsRead: () => Promise<void>
   remove: (id: string) => void // lokal saja, BE belum punya endpoint hapus
@@ -34,6 +35,16 @@ export const useNotificationStore = create<NotificationState>()((set, get) => ({
       set({ loading: false })
     }
   },
+
+  // notifikasi baru dari WebSocket: taruh paling atas, abaikan kalau id sudah ada
+  addIncoming: (notification) =>
+    set((s) => {
+      if (s.items.some((n) => n.id === notification.id)) return s
+      return {
+        items: [notification, ...s.items],
+        unreadCount: s.unreadCount + (notification.read ? 0 : 1),
+      }
+    }),
 
   // optimistic update; kalau request gagal, ambil ulang dari server
   markAsRead: async (id) => {

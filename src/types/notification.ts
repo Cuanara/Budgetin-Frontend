@@ -28,6 +28,15 @@ export interface ApiNotification {
   created_at: string
 }
 
+// payload notifikasi realtime dari Reverb: isi toArray() + id + type
+export interface BroadcastNotificationPayload {
+  id: string
+  type: string // contoh: 'wishlist_delay_ended'
+  title?: string
+  message?: string
+  [key: string]: unknown
+}
+
 // paginator Laravel (hanya field yang dipakai)
 export interface Paginated<T> {
   current_page: number
