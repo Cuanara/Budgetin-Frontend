@@ -1,14 +1,20 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useBudgetStore } from '../../../stores/useBudgetStore'
-import { YEARLY_EXPENSE_MOCK } from '../mocks'
+import { useDashboardData } from './useDashboardData'
 
 export const useDashboardPage = () => {
-  const summary = useBudgetStore((s) => s.summary)
   const transactions = useBudgetStore((s) => s.transactions)
   const isTransactionModalOpen = useBudgetStore((s) => s.isTransactionModalOpen)
   const toastMessage = useBudgetStore((s) => s.toastMessage)
   const setTransactionModalOpen = useBudgetStore((s) => s.setTransactionModalOpen)
   const clearToast = useBudgetStore((s) => s.clearToast)
+  const fetchTransactions = useBudgetStore((s) => s.fetchTransactions)
+  const { summary, yearlyReports, loading } = useDashboardData()
+
+  // muat transaksi dari BE setiap beranda dibuka
+  useEffect(() => {
+    void fetchTransactions()
+  }, [fetchTransactions])
 
   const openTransactionModal = useCallback(() => {
     setTransactionModalOpen(true)
@@ -21,7 +27,8 @@ export const useDashboardPage = () => {
   return {
     summary,
     transactions,
-    yearlyReports: YEARLY_EXPENSE_MOCK,
+    yearlyReports,
+    loading,
     isTransactionModalOpen,
     toastMessage,
     openTransactionModal,

@@ -1,6 +1,6 @@
-
 import { Plus } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
+import { DashboardSkeleton } from '../components/skeleton/PageSkeletons'
 import Toast from '../components/ui/Toast'
 import MonthlyGaugeCard from '../features/dashboard/components/MonthlyGaugeCard'
 import RecentTransactions from '../features/dashboard/components/RecentTransactions'
@@ -14,6 +14,7 @@ const Home = () => {
     summary,
     transactions,
     yearlyReports,
+    loading,
     isTransactionModalOpen,
     toastMessage,
     openTransactionModal,
@@ -37,21 +38,27 @@ const Home = () => {
         }
       />
 
-      <SummaryCards summary={summary} />
+      {loading ? (
+        <DashboardSkeleton />
+      ) : (
+        <>
+          <SummaryCards summary={summary} />
 
-      <div className="grid w-full min-w-0 grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
-        <div className="min-w-0 lg:col-span-2">
-          <YearlyExpenseChart reports={yearlyReports} />
-        </div>
+          <div className="grid w-full min-w-0 grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
+            <div className="min-w-0 lg:col-span-2">
+              <YearlyExpenseChart reports={yearlyReports} />
+            </div>
 
-        <aside className="flex min-w-0 flex-col justify-between gap-6 rounded-3xl bg-white p-4 shadow-sm sm:p-6">
-          <MonthlyGaugeCard summary={summary} />
+            <aside className="flex min-w-0 flex-col justify-between gap-6 rounded-3xl bg-white p-4 shadow-sm sm:p-6">
+              <MonthlyGaugeCard summary={summary} />
 
-          <div className="h-px bg-gray-100" />
+              <div className="h-px bg-gray-100" />
 
-          <RecentTransactions transactions={transactions} />
-        </aside>
-      </div>
+              <RecentTransactions transactions={transactions} />
+            </aside>
+          </div>
+        </>
+      )}
 
       <TransactionModal
         isOpen={isTransactionModalOpen}
