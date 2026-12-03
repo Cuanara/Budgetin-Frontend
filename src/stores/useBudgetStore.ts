@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import type { Transaction, CreateTransactionDto } from '../types/transaction';
+import { TransactionService } from '../services/transaction.service';
+import type { ApiCategory, CreateTransactionDto, Transaction } from '../types/transaction';
 import type { UserProfile, NotificationSettingsState } from '../types/profile';
 import type { DashboardSummary } from '../types/dashboard';
 
@@ -8,6 +9,7 @@ interface BudgetState {
   notifications: NotificationSettingsState;
   summary: DashboardSummary;
   transactions: Transaction[];
+  categories: ApiCategory[];
   isTransactionModalOpen: boolean;
   isLogoutModalOpen: boolean;
   isUserMenuOpen: boolean;
@@ -19,13 +21,15 @@ interface BudgetState {
   setUserMenuOpen: (open: boolean) => void;
   showToast: (message: string) => void;
   clearToast: () => void;
-  addTransaction: (dto: CreateTransactionDto) => void;
-  removeTransaction: (id: string) => void;
+  fetchCategories: () => Promise<void>;
+  fetchTransactions: () => Promise<void>;
+  addTransaction: (dto: CreateTransactionDto) => Promise<void>;
+  removeTransaction: (id: string) => void; // lokal saja, BE belum punya endpoint hapus
   updateProfile: (profile: Partial<UserProfile>) => void;
   toggleNotification: (key: keyof NotificationSettingsState) => void;
 }
 
-export const useBudgetStore = create<BudgetState>((set) => ({
+export const useBudgetStore = create<BudgetState>((set, get) => ({
   profile: {
     name: 'Nadia',
     email: 'nadia@email.com',
@@ -38,6 +42,7 @@ export const useBudgetStore = create<BudgetState>((set) => ({
     balanceSufficient: true,
     transactionSuccess: false,
   },
+  // ringkasan masih data contoh sampai BE punya endpoint dashboard
   summary: {
     currentBalance: 1650000,
     dailyEstimatedExpense: 55000,
@@ -57,45 +62,8 @@ export const useBudgetStore = create<BudgetState>((set) => ({
       { category: 'Lainnya', percentage: 18, isHighlight: false },
     ],
   },
-  transactions: [
-    {
-      id: 'tx-1',
-      type: 'expense',
-      amount: 45000,
-      title: 'Makan siang',
-      category: 'Makan',
-      source: 'Budget Bulanan',
-      date: '2026-11-12',
-      notes: 'Makan siang',
-      icon: 'M',
-      createdAt: '2026-11-12T12:41:00',
-    },
-    {
-      id: 'tx-2',
-      type: 'income',
-      amount: 100000,
-      title: 'Bonus Januari',
-      category: 'Pemasukan',
-      source: 'Tabungan',
-      subCategory: 'Dana Darurat',
-      date: '2026-11-11',
-      notes: 'Bonus insentif',
-      icon: '+',
-      createdAt: '2026-11-11T09:15:00',
-    },
-    {
-      id: 'tx-3',
-      type: 'expense',
-      amount: 15000,
-      title: 'Beli Boba',
-      category: 'Jajan',
-      source: 'Budget Bulanan',
-      date: '2026-11-10',
-      notes: 'Boba drink',
-      icon: 'J',
-      createdAt: '2026-11-10T16:20:00',
-    },
-  ],
+  transactions: [],
+  categories: [],
   isTransactionModalOpen: false,
   isLogoutModalOpen: false,
   isUserMenuOpen: false,
@@ -107,15 +75,36 @@ export const useBudgetStore = create<BudgetState>((set) => ({
   showToast: (message) => set({ toastMessage: message }),
   clearToast: () => set({ toastMessage: null }),
 
-  addTransaction: (dto) =>
-    set((state) => {
-      const newTx: Transaction = {
-        id: `tx-${Date.now()}`,
-        ...dto,
-        icon: dto.type === 'income' ? '+' : dto.category.charAt(0).toUpperCase(),
-        createdAt: new Date().toISOString(),
-      };
+  fetchCategories: async () => {
+    try {
+      set({ categories: await TransactionService.getCategories() });
+    } catch {
+      // gagal: biarkan daftar sebelumnya
+    }
+  },
 
+  fetchTransactions: async () => {
+    try {
+      let categories = get().categories;
+      if (categories.length === 0) {
+        try {
+          categories = await TransactionService.getCategories();
+          set({ categories });
+        } catch {
+          // lanjut tanpa daftar kategori (nama diambil dari respons transaksi)
+        }
+      }
+      set({ transactions: await TransactionService.getTransactions(categories) });
+    } catch {
+      // gagal: data sebelumnya tetap tampil
+    }
+  },
+
+  // simpan ke BE; error dilempar ke pemanggil supaya modal tetap terbuka
+  addTransaction: async (dto) => {
+    const created = await TransactionService.createTransaction(dto, get().categories);
+
+    set((state) => {
       const isExpense = dto.type === 'expense';
       const updatedBalance = isExpense
         ? state.summary.currentBalance - dto.amount
@@ -132,7 +121,7 @@ export const useBudgetStore = create<BudgetState>((set) => ({
       );
 
       return {
-        transactions: [newTx, ...state.transactions],
+        transactions: [created, ...state.transactions],
         summary: {
           ...state.summary,
           currentBalance: updatedBalance,
@@ -142,7 +131,8 @@ export const useBudgetStore = create<BudgetState>((set) => ({
         },
         toastMessage: 'Transaksi berhasil disimpan!',
       };
-    }),
+    });
+  },
 
   // hapus transaksi dan kembalikan pengaruhnya ke ringkasan
   removeTransaction: (id) =>

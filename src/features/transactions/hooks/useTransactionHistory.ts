@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useBudgetStore } from '../../../stores/useBudgetStore'
 import type { TransactionType } from '../../../types/transaction'
+import { byNewest } from '../../../utils/transactionSort'
 import { filterSchema, type TransactionFilter } from '../schemas'
 
 export type TransactionTab = 'all' | TransactionType
@@ -10,6 +11,16 @@ const EMPTY_FILTER: TransactionFilter = { from: '', to: '', category: '' }
 export const useTransactionHistory = () => {
   const transactions = useBudgetStore((s) => s.transactions)
   const removeTransaction = useBudgetStore((s) => s.removeTransaction)
+  const fetchTransactions = useBudgetStore((s) => s.fetchTransactions)
+
+    // skeleton hanya saat pertama kali memuat dan belum ada data
+  const [loading, setLoading] = useState(
+    () => useBudgetStore.getState().transactions.length === 0,
+  )
+
+  useEffect(() => {
+    void fetchTransactions().finally(() => setLoading(false))
+  }, [fetchTransactions])
 
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState<TransactionTab>('all')
@@ -30,7 +41,7 @@ export const useTransactionHistory = () => {
         (!filter.category || t.category === filter.category) &&
         `${t.title} ${t.notes ?? ''} ${t.category}`.toLowerCase().includes(keyword),
     )
-    .sort((a, b) => b.date.localeCompare(a.date))
+    .sort(byNewest)
 
   const openFilter = () => {
     setDraft(filter)
@@ -72,6 +83,7 @@ export const useTransactionHistory = () => {
 
   return {
     rows,
+    loading,
     query,
     setQuery,
     tab,

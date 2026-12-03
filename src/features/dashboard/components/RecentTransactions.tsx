@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { Link } from 'react-router-dom'
 import type { Transaction } from '../../../types/transaction'
 import { formatRupiah } from '../../../utils/format'
+import { byNewest } from '../../../utils/transactionSort'
 
 interface Props {
   transactions: Transaction[]
@@ -10,7 +11,7 @@ interface Props {
 const MAX_ITEMS = 3
 
 const RecentTransactions = ({ transactions }: Props) => {
-  const items = transactions.slice(0, MAX_ITEMS)
+  const items = [...transactions].sort(byNewest).slice(0, MAX_ITEMS)
 
   return (
     <section>
