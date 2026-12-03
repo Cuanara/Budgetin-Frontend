@@ -2,6 +2,14 @@ export type WishlistDecision = 'bought' | 'cancelled'
 
 export type WishlistCategory = 'Barang' | 'Non Barang'
 
+// status dari BE
+export type WishlistStatus =
+  | 'delayed'
+  | 'pending_decision'
+  | 'archived'
+  | 'bought'
+  | 'cancelled'
+
 export interface WishlistSaving {
   id: string
   amount: number
@@ -24,6 +32,8 @@ export interface WishlistItem {
   saving?: boolean // memilih Jadi tapi saldo kurang, lanjut menabung
   notifyWhenEnough?: boolean // preferensi "Kabari aku saat saldo cukup"
   notified?: boolean // notifikasi sudah terkirim
+  savingsGoalId?: string // target tabungan "Wishlist" milik BE, dipakai untuk setoran
+  status?: WishlistStatus // status asli dari BE
 }
 
 export interface WishlistFormValues {

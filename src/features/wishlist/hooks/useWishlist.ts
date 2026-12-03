@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useBalanceStore } from '../../../stores/balanceStore'
+import { useBudgetStore } from '../../../stores/useBudgetStore'
 import { useWishlistStore } from '../../../stores/wishlistStore'
 import type {
   WishlistDecision,
@@ -9,20 +10,25 @@ import {
   getDaysLeft,
   isExpired,
   isUrgent,
-  normalizeLink,
 } from '../../../utils/wishlist'
 
 export const useWishlist = () => {
   const allItems = useWishlistStore((s) => s.allItems)
   const insufficientId = useWishlistStore((s) => s.insufficientId)
   const sufficientId = useWishlistStore((s) => s.sufficientId)
-  const add = useWishlistStore((s) => s.add)
+  const ensureLoaded = useWishlistStore((s) => s.ensureLoaded)
+  const create = useWishlistStore((s) => s.create)
   const extend = useWishlistStore((s) => s.extend)
   const decide = useWishlistStore((s) => s.decide)
   const showInsufficient = useWishlistStore((s) => s.showInsufficient)
   const showSufficient = useWishlistStore((s) => s.showSufficient)
+  const showToast = useBudgetStore((s) => s.showToast)
   const balance = useBalanceStore((s) => s.balance)
   const [isReminderOpen, setIsReminderOpen] = useState(false)
+
+  useEffect(() => {
+    void ensureLoaded()
+  }, [ensureLoaded])
 
   const items = allItems.filter((item) => !item.decision)
   const archivedItems = allItems.filter((item) => item.decision === 'cancelled')
@@ -36,32 +42,29 @@ export const useWishlist = () => {
   const openReminder = () => setIsReminderOpen(true)
   const closeReminder = () => setIsReminderOpen(false)
 
-  const addItem = (values: WishlistFormValues) => {
-    // TODO: ganti dengan POST ke BE; saved nanti dari response
-    add({
-      id: crypto.randomUUID(),
-      name: values.name,
-      link: normalizeLink(values.link),
-      category: values.category,
-      price: values.price,
-      saved: 0,
-      delayDays: values.delayDays,
-      dayElapsed: 0,
-      createdAt: new Date().toISOString(),
-    })
+  // true kalau berhasil disimpan ke BE
+  const addItem = async (values: WishlistFormValues) => {
+    try {
+      await create(values)
+      return true
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : 'Gagal menambah wishlist. Coba lagi.',
+      )
+      return false
+    }
   }
 
   const extendItem = (id: string) => {
-    // TODO: ganti dengan PATCH ke BE
     extend(id)
     setIsReminderOpen(false)
   }
 
   const decideItem = (id: string, decision: WishlistDecision) => {
-    // TODO: PATCH ke BE
     if (decision === 'bought') {
       const item = allItems.find((i) => i.id === id)
       if (item) {
+        // TODO: balanceStore masih data contoh; BE memeriksa saved_amount >= price
         if (balance < item.price) {
           showInsufficient(id) // saldo kurang -> "Saldo belum cukup"
         } else {
