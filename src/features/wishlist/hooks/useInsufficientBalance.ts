@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { SAVING_SUGGEST_DAYS } from '../../../constants/wishlist'
-import { useBalanceStore } from '../../../stores/balanceStore'
 import { useWishlistStore } from '../../../stores/wishlistStore'
 import { getBalancePercent, getSavingPerDay } from '../../../utils/wishlist'
 
@@ -10,9 +9,10 @@ export const useInsufficientBalance = () => {
   )
   const startSaving = useWishlistStore((s) => s.startSaving)
   const decide = useWishlistStore((s) => s.decide)
-  const balance = useBalanceStore((s) => s.balance)
   const [notify, setNotify] = useState(true)
 
+  // uang yang sudah ditabung untuk wishlist ini (sama seperti pemeriksaan BE)
+  const balance = item?.saved ?? 0
   const shortfall = item ? Math.max(0, item.price - balance) : 0
   const percent = item ? getBalancePercent(balance, item.price) : 0
   const days = SAVING_SUGGEST_DAYS

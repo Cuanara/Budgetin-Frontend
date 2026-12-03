@@ -1,4 +1,3 @@
-import { useBalanceStore } from '../../../stores/balanceStore'
 import { useWishlistStore } from '../../../stores/wishlistStore'
 
 export const useSufficientBalance = () => {
@@ -7,8 +6,9 @@ export const useSufficientBalance = () => {
   )
   const dismissSufficient = useWishlistStore((s) => s.dismissSufficient)
   const askFulfilled = useWishlistStore((s) => s.askFulfilled)
-  const balance = useBalanceStore((s) => s.balance)
 
+  // uang yang sudah ditabung untuk wishlist ini
+  const balance = item?.saved ?? 0
   const remaining = item ? balance - item.price : 0
 
   // "Arahkan ke Link Pembelian": buka link, lalu tanya "Sudah kamu wujudkan?"

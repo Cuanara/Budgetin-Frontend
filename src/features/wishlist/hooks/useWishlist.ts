@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useBalanceStore } from '../../../stores/balanceStore'
 import { useBudgetStore } from '../../../stores/useBudgetStore'
 import { useWishlistStore } from '../../../stores/wishlistStore'
 import type {
@@ -23,7 +22,6 @@ export const useWishlist = () => {
   const showInsufficient = useWishlistStore((s) => s.showInsufficient)
   const showSufficient = useWishlistStore((s) => s.showSufficient)
   const showToast = useBudgetStore((s) => s.showToast)
-  const balance = useBalanceStore((s) => s.balance)
   const [isReminderOpen, setIsReminderOpen] = useState(false)
 
   useEffect(() => {
@@ -64,11 +62,11 @@ export const useWishlist = () => {
     if (decision === 'bought') {
       const item = allItems.find((i) => i.id === id)
       if (item) {
-        // TODO: balanceStore masih data contoh; BE memeriksa saved_amount >= price
-        if (balance < item.price) {
-          showInsufficient(id) // saldo kurang -> "Saldo belum cukup"
+        // sama seperti BE: tabungan wishlist harus sudah mencapai harga
+        if (item.saved < item.price) {
+          showInsufficient(id) // tabungan kurang -> "Saldo belum cukup"
         } else {
-          showSufficient(id) // saldo cukup -> "Saldo kamu cukup!"
+          showSufficient(id) // tabungan cukup -> "Saldo kamu cukup!"
         }
         return
       }
