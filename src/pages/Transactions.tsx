@@ -1,5 +1,6 @@
 import { Search, SlidersHorizontal } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
+import { TransactionRowsSkeleton } from '../components/skeleton/PageSkeletons'
 import TransactionDetailDrawer from '../features/transactions/components/TransactionDetailDrawer'
 import TransactionFilterModal from '../features/transactions/components/TransactionFilterModal'
 import TransactionTable from '../features/transactions/components/TransactionTable'
@@ -91,10 +92,14 @@ const Transactions = () => {
         </div>
 
         {/* List Transaksi */}
-        <TransactionTable
-          rows={history.rows}
-          onSelect={history.selectTransaction}
-        />
+          {history.loading ? (
+          <TransactionRowsSkeleton />
+        ) : (
+          <TransactionTable
+            rows={history.rows}
+            onSelect={history.selectTransaction}
+          />
+        )}
       </section>
 
       {/* Modal Filter */}

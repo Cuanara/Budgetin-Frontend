@@ -49,3 +49,25 @@ html {
 body {
   @apply font-sans text-gray-900 antialiased;
 }
+
+/* Skeleton loading */
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #c8dfd2 0%, #e2efe8 50%, #c8dfd2 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

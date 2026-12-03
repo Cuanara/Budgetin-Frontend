@@ -1,3 +1,4 @@
+
 import clsx from 'clsx'
 import { ArrowDown, ArrowUp, Check, X } from 'lucide-react'
 import { useId } from 'react'
@@ -21,11 +22,19 @@ const TransactionModalContent = ({ onClose }: ContentProps) => {
   const nameId = useId()
   const dateId = useId()
   const notesId = useId()
+  const wishlistId = useId()
 
   const form = useTransactionModal({ onSuccess: onClose })
   const { values, errors } = form
+
   const isIncome = values.type === 'income'
   const showSavingsCategory = isIncome && values.category === 'Tabungan'
+  const showWishlist = showSavingsCategory && values.subCategory === 'Wishlist'
+
+  const wishlistOptions = form.wishlistItems.map((item) => ({
+    value: item.id,
+    label: item.name,
+  }))
 
   return (
     <Modal open onClose={onClose} labelledBy={titleId} size="md">
@@ -37,6 +46,7 @@ const TransactionModalContent = ({ onClose }: ContentProps) => {
           >
             Catatan Transaksi
           </h2>
+
           <button
             type="button"
             onClick={onClose}
@@ -63,6 +73,7 @@ const TransactionModalContent = ({ onClose }: ContentProps) => {
             <ArrowDown className="size-4 text-emerald-600" aria-hidden="true" />
             Pemasukan
           </button>
+
           <button
             type="button"
             aria-pressed={!isIncome}
@@ -84,6 +95,7 @@ const TransactionModalContent = ({ onClose }: ContentProps) => {
           <label htmlFor={amountId} className={LABEL_CLASS}>
             Nominal Transaksi<span className="text-danger">*</span>
           </label>
+
           <div
             className={clsx(
               'flex h-14 items-center gap-2 rounded-xl border px-4 transition',
@@ -92,6 +104,7 @@ const TransactionModalContent = ({ onClose }: ContentProps) => {
             )}
           >
             <span className="text-sm font-medium text-gray-600">Rp.</span>
+
             <input
               id={amountId}
               inputMode="numeric"
@@ -103,9 +116,11 @@ const TransactionModalContent = ({ onClose }: ContentProps) => {
               className="w-full min-w-0 bg-transparent text-2xl font-semibold text-[#0F1F17] outline-none placeholder:text-gray-300"
             />
           </div>
+
           {errors.amount && (
             <p className="mt-1.5 text-xs text-danger">{errors.amount}</p>
           )}
+
           <div className="mt-2 flex flex-wrap gap-2">
             {QUICK_AMOUNTS.map((preset) => (
               <button
@@ -126,15 +141,23 @@ const TransactionModalContent = ({ onClose }: ContentProps) => {
             {isIncome ? 'Pemasukan' : 'Pengeluaran'}
             <span className="text-danger">*</span>
           </label>
+
           <input
             id={nameId}
             value={values.title}
             maxLength={60}
             onChange={(e) => form.updateTitle(e.target.value)}
-            placeholder={isIncome ? 'Contoh: Bonus Januari' : 'Contoh: Makan siang'}
+            placeholder={
+              isIncome ? 'Contoh: Bonus Januari' : 'Contoh: Makan siang'
+            }
             aria-invalid={Boolean(errors.title)}
-            className={clsx('h-12', FIELD_BASE, fieldTone(Boolean(errors.title)))}
+            className={clsx(
+              'h-12',
+              FIELD_BASE,
+              fieldTone(Boolean(errors.title)),
+            )}
           />
+
           {errors.title && (
             <p className="mt-1.5 text-xs text-danger">{errors.title}</p>
           )}
@@ -151,7 +174,7 @@ const TransactionModalContent = ({ onClose }: ContentProps) => {
           />
         </div>
 
-        {/* Pemasukan ke Tabungan: pilih target tabungannya */}
+        {/* Kategori tabungan */}
         {showSavingsCategory && (
           <div className="mt-4">
             <Select
@@ -161,10 +184,52 @@ const TransactionModalContent = ({ onClose }: ContentProps) => {
               options={form.savingsCategories}
               onChange={form.setSubCategory}
             />
+
+            {errors.savings && (
+              <p className="mt-1.5 text-xs text-danger">{errors.savings}</p>
+            )}
           </div>
         )}
 
-        {/* Pengeluaran: pilih sumber dananya */}
+        {/* Pilih barang Wishlist */}
+        {showWishlist && (
+          <div className="mt-4">
+            <label htmlFor={wishlistId} className={LABEL_CLASS}>
+              Pilih Wishlist<span className="text-danger">*</span>
+            </label>
+
+            <select
+              id={wishlistId}
+              value={values.wishlistId}
+              onChange={(e) => form.setWishlistId(e.target.value)}
+              aria-invalid={Boolean(errors.wishlist)}
+              className={clsx(
+                'h-12 w-full rounded-xl border bg-white px-3 text-sm text-gray-700 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20',
+                fieldTone(Boolean(errors.wishlist)),
+              )}
+            >
+              <option value="">Pilih barang Wishlist</option>
+
+              {wishlistOptions.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+
+            {form.wishlistItems.length === 0 && (
+              <p className="mt-1.5 text-xs text-gray-500">
+                Belum ada Wishlist aktif. Tambahkan Wishlist terlebih dahulu.
+              </p>
+            )}
+
+            {errors.wishlist && (
+              <p className="mt-1.5 text-xs text-danger">{errors.wishlist}</p>
+            )}
+          </div>
+        )}
+
+        {/* Sumber pengeluaran */}
         {!isIncome && (
           <div className="mt-4">
             <Select
@@ -182,14 +247,20 @@ const TransactionModalContent = ({ onClose }: ContentProps) => {
           <label htmlFor={dateId} className={LABEL_CLASS}>
             Tanggal Transaksi<span className="text-danger">*</span>
           </label>
+
           <input
             id={dateId}
             type="date"
             value={values.date}
             onChange={(e) => form.updateDate(e.target.value)}
             aria-invalid={Boolean(errors.date)}
-            className={clsx('h-12', FIELD_BASE, fieldTone(Boolean(errors.date)))}
+            className={clsx(
+              'h-12',
+              FIELD_BASE,
+              fieldTone(Boolean(errors.date)),
+            )}
           />
+
           {errors.date && (
             <p className="mt-1.5 text-xs text-danger">{errors.date}</p>
           )}
@@ -200,6 +271,7 @@ const TransactionModalContent = ({ onClose }: ContentProps) => {
           <label htmlFor={notesId} className={LABEL_CLASS}>
             Tambah Catatan ( Opsional )
           </label>
+
           <textarea
             id={notesId}
             rows={3}
@@ -218,6 +290,7 @@ const TransactionModalContent = ({ onClose }: ContentProps) => {
           <Check className="size-4" aria-hidden="true" />
           Simpan Data Transaksi
         </Button>
+
         <p className="mt-3 text-center text-[11px] text-gray-400">
           Data otomatis menyinkronisasi saldo tabungan & persentase budget kamu.
         </p>
@@ -231,6 +304,5 @@ interface Props {
   onClose: () => void
 }
 
-// Isi modal dipasang baru setiap dibuka, jadi form otomatis kosong lagi.
 export const TransactionModal = ({ isOpen, onClose }: Props) =>
   isOpen ? <TransactionModalContent onClose={onClose} /> : null

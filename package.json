@@ -15,9 +15,10 @@
     "@hookform/resolvers": "^7.0.7",
     "@tailwindcss/vite": "^4.3.5",
     "axios": "^1.21.1",
-    
     "clsx": "^2.1.1",
+    "laravel-echo": "^2.6.3",
     "lucide-react": "^1.75.0",
+    "pusher-js": "^8.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.92.0",
@@ -27,6 +28,8 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@emnapi/core": "^2.0.0-beta.2",
+    "@emnapi/runtime": "^2.0.0-beta.2",
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",

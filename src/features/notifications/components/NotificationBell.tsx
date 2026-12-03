@@ -6,10 +6,11 @@ import { NotificationItem } from './NotificationItem'
 
 export const NotificationBell = () => {
   const items = useNotificationStore((s) => s.items)
+  const unread = useNotificationStore((s) => s.unreadCount)
   const markAllAsRead = useNotificationStore((s) => s.markAllAsRead)
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const unread = items.filter((n) => !n.read).length
+
 
   // tutup popup saat klik di luar atau tekan Esc
   useEffect(() => {

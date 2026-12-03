@@ -1,40 +1,138 @@
-import type { CreateTransactionDto, Transaction } from '../types/transaction';
 
-const STORAGE_KEY = 'budgetin_transactions';
+import { API_PATHS } from '../constants/api';
+import type {
+  ApiCategory,
+  ApiTransaction,
+  CreateTransactionDto,
+  Transaction,
+} from '../types/transaction';
+import { apiClient } from './apiClient';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+const toLocalDate = (iso: string) => {
+  const d = new Date(iso);
+
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
+function toTransaction(
+  t: ApiTransaction,
+  categories: ApiCategory[],
+): Transaction {
+  const category =
+    t.type === 'income'
+      ? 'Pemasukan'
+      : (t.category?.name ??
+        categories.find((c) => c.id === t.category_id)?.name ??
+        'Lainnya');
+
+  return {
+    id: t.id,
+    type: t.type,
+    amount: Number(t.amount),
+    title: t.description || category,
+    category,
+    source: t.type === 'income' ? category : 'Budget Bulanan',
+    date: toLocalDate(t.transaction_date),
+    icon: t.type === 'income' ? '+' : category.charAt(0).toUpperCase(),
+    createdAt: t.created_at,
+  };
+}
+
+interface BudgetAllocationLite {
+  category_id: string | null;
+  name: string;
+}
 
 export const TransactionService = {
-  async getTransactions(): Promise<Transaction[]> {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        return JSON.parse(stored) as Transaction[];
+  async getCategories(signal?: AbortSignal): Promise<ApiCategory[]> {
+    const res = await apiClient<{ allocations?: BudgetAllocationLite[] }>(
+      API_PATHS.budgets,
+      { signal },
+    );
+
+    const seen = new Set<string>();
+    const categories: ApiCategory[] = [];
+
+    for (const allocation of res.data.allocations ?? []) {
+      if (!allocation.category_id || seen.has(allocation.category_id)) {
+        continue;
       }
-    } catch {
-      // Fallback for environments without localStorage
+
+      seen.add(allocation.category_id);
+
+      categories.push({
+        id: allocation.category_id,
+        name: allocation.name,
+        type: 'expense',
+      });
     }
-    return [];
+
+    return categories;
   },
 
-  async createTransaction(payload: CreateTransactionDto): Promise<Transaction> {
-    const newTransaction: Transaction = {
-      id: `tx-${Date.now()}`,
-      ...payload,
-      icon: payload.type === 'income' ? '+' : payload.category.charAt(0).toUpperCase(),
-    };
+  async getTransactions(
+    categories: ApiCategory[] = [],
+    signal?: AbortSignal,
+  ): Promise<Transaction[]> {
+    const res = await apiClient<
+      ApiTransaction[] | { data: ApiTransaction[] }
+    >(`${API_PATHS.transactions}?per_page=100`, { signal });
 
-    try {
-      const existing = await this.getTransactions();
-      const updated = [newTransaction, ...existing];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    } catch {
-      // Ignore storage errors in mock mode
+    const rows = Array.isArray(res.data) ? res.data : res.data.data;
+
+    return rows.map((transaction) => toTransaction(transaction, categories));
+  },
+
+  async createTransaction(
+    payload: CreateTransactionDto,
+    categories: ApiCategory[],
+  ): Promise<Transaction> {
+    const isIncome = payload.type === 'income';
+
+    const byName = categories.find(
+      (category) =>
+        category.name.toLowerCase() === payload.category.toLowerCase(),
+    );
+
+    // Backend masih mewajibkan category_id untuk pemasukan.
+    const category = byName ?? (isIncome ? categories[0] : undefined);
+
+    if (!category) {
+      throw new Error(
+        isIncome
+          ? 'Buat minimal satu kategori di halaman Budget dulu, lalu catat pemasukannya.'
+          : `Kategori "${payload.category}" belum ada di akunmu.`,
+      );
     }
 
-    return newTransaction;
+    const body = {
+      category_id: category.id,
+      type: payload.type,
+      amount: payload.amount,
+      transaction_date: payload.date,
+      description: payload.title,
+      ...(payload.notes ? { notes: payload.notes } : {}),
+      ...(payload.savingsGoalId
+        ? { savings_goal_id: payload.savingsGoalId }
+        : {}),
+      ...(payload.wishlistId ? { wishlist_id: payload.wishlistId } : {}),
+    };
+
+    const res = await apiClient<ApiTransaction>(API_PATHS.transactions, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+
+    return toTransaction(res.data, categories);
   },
 
   calculateDailyAverage(totalSpent: number, days: number): number {
     const validDays = days > 0 ? days : 1;
+
     return Math.round(totalSpent / validDays);
   },
 };

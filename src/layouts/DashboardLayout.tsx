@@ -1,4 +1,5 @@
 
+import { useNotificationRealtime } from '../features/notifications/hooks/useNotificationRealtime'
 import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { Menu } from 'lucide-react'
@@ -6,15 +7,23 @@ import { Sidebar } from '../components/Sidebar'
 import ExpiredWishlistGate from '../features/wishlist/components/ExpiredWishlistGate'
 import { useProfile } from '../hooks/useProfile'
 import type { UserProfile } from '../types/profile'
+import { LogoutModal } from '../components/LogoutModal'
+import { useLogout } from '../features/auth/hooks/useLogout'
 
 const DashboardLayout = () => {
+  useNotificationRealtime()
+
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false)
   const profile = useProfile()
+  const logout = useLogout()
 
-  const handleOpenLogoutModal = () => {
-    // Logika modal keluar / logout
+  const handleOpenLogoutModal = () => setIsLogoutOpen(true)
+
+  const confirmLogout = async () => {
+    setIsLogoutOpen(false)
+    await logout()
   }
-
   // Menyiapkan data profil untuk Sidebar
   const defaultProfile: UserProfile & { photoUrl: string | null } = {
     name: profile.name || 'Pengguna',
@@ -34,6 +43,12 @@ const DashboardLayout = () => {
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
         onOpenLogoutModal={handleOpenLogoutModal}
+      />
+
+      <LogoutModal
+        isOpen={isLogoutOpen}
+        onClose={() => setIsLogoutOpen(false)}
+        onConfirm={confirmLogout}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">

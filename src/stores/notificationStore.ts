@@ -1,48 +1,88 @@
 import { create } from 'zustand'
+import { notificationService } from '../services/notification.service'
+import type { AppNotification } from '../types/notification'
 
-export type NotificationType =
-  | 'delayEnd'
-  | 'delayReminder'
-  | 'delayStart'
-  | 'balance'
-  | 'transaction'
-  | 'budget'
-
-export interface AppNotification {
-  id: number
-  type: NotificationType
-  title: string
-  message: string
-  daysAgo: number
-  time?: string
-  read: boolean
-}
-
-// TODO: ganti dengan data dari BE
-const mocks: AppNotification[] = [
-  { id: 1, type: 'delayEnd', title: 'Masa Tunda Berakhir', message: 'Masa tunda untuk “Headphone Nirkabel” sudah habis nih, kira-kira kamu jadi tetep mau beli ga nih?', daysAgo: 0, time: '10.24', read: false },
-  { id: 2, type: 'balance', title: 'Saldo Sudah Cukup', message: 'Saldo kamu udah cukup nih buat checkout “Sepatu Lari”. Checkout sekarang!', daysAgo: 1, read: false },
-  { id: 3, type: 'delayReminder', title: 'Pengingat Masa Tunda', message: 'Masa tunda buat check out “Tas Ransel” sisa 1 hari lagi nih. Masih ada waktu buat mikir lagi.', daysAgo: 1, read: true },
-  { id: 4, type: 'transaction', title: 'Transaksi Berhasil', message: 'Pemasukan Rp 100.000 (Bonus Januari) sudah ditambahkan ke Budget bulanan. Saldo budget bulanan sudah diperbarui.', daysAgo: 2, read: true },
-  { id: 5, type: 'budget', title: 'Budget Makan Hampir Habis', message: 'Pengeluaran kategori Makan udah 80% dari budget bulan ini. Yuk, lebih hemat di sisa bulan ini.', daysAgo: 4, read: true },
-  { id: 6, type: 'transaction', title: 'Transaksi Berhasil', message: 'Pengeluaran Rp 15.000 (Beli Boba) sudah dicatat ke kategori Jajan.', daysAgo: 5, read: true },
-  { id: 7, type: 'delayStart', title: 'Masa Tunda Dimulai', message: '“Tas Ransel” masuk wishlist dengan masa tunda 7 hari. Kami ingatkan lagi sebelum masa tunda habis.', daysAgo: 8, read: true },
-]
+// re-export supaya import lama di komponen tetap jalan
+export type { AppNotification, NotificationType } from '../types/notification'
 
 interface NotificationState {
   items: AppNotification[]
-  markAsRead: (id: number) => void
-  markAllAsRead: () => void
-  remove: (id: number) => void
+  unreadCount: number
+  loading: boolean
+  fetchNotifications: () => Promise<void>
+  addIncoming: (notification: AppNotification) => void // dari WebSocket
+  markAsRead: (id: string) => Promise<void>
+  markAllAsRead: () => Promise<void>
+  remove: (id: string) => void // lokal saja, BE belum punya endpoint hapus
 }
 
-export const useNotificationStore = create<NotificationState>()((set) => ({
-  items: mocks,
-  markAsRead: (id) =>
+export const useNotificationStore = create<NotificationState>()((set, get) => ({
+  items: [],
+  unreadCount: 0,
+  loading: false,
+
+  fetchNotifications: async () => {
+    set({ loading: true })
+    try {
+      const [items, unreadCount] = await Promise.all([
+        notificationService.list(),
+        notificationService.unreadCount(),
+      ])
+      set({ items, unreadCount })
+    } catch {
+      // gagal: biarkan data sebelumnya tetap tampil
+    } finally {
+      set({ loading: false })
+    }
+  },
+
+  // notifikasi baru dari WebSocket: taruh paling atas, abaikan kalau id sudah ada
+  addIncoming: (notification) =>
+    set((s) => {
+      if (s.items.some((n) => n.id === notification.id)) return s
+      return {
+        items: [notification, ...s.items],
+        unreadCount: s.unreadCount + (notification.read ? 0 : 1),
+      }
+    }),
+
+  // optimistic update; kalau request gagal, ambil ulang dari server
+  markAsRead: async (id) => {
+    const target = get().items.find((n) => n.id === id)
+    if (!target || target.read) return
+
     set((s) => ({
       items: s.items.map((n) => (n.id === id ? { ...n, read: true } : n)),
-    })),
-  markAllAsRead: () =>
-    set((s) => ({ items: s.items.map((n) => ({ ...n, read: true })) })),
-  remove: (id) => set((s) => ({ items: s.items.filter((n) => n.id !== id) })),
+      unreadCount: Math.max(0, s.unreadCount - 1),
+    }))
+    try {
+      await notificationService.markAsRead(id)
+    } catch {
+      await get().fetchNotifications()
+    }
+  },
+
+  markAllAsRead: async () => {
+    if (get().unreadCount === 0 && get().items.every((n) => n.read)) return
+
+    set((s) => ({
+      items: s.items.map((n) => ({ ...n, read: true })),
+      unreadCount: 0,
+    }))
+    try {
+      await notificationService.markAllAsRead()
+    } catch {
+      await get().fetchNotifications()
+    }
+  },
+
+  remove: (id) =>
+    set((s) => {
+      const target = s.items.find((n) => n.id === id)
+      return {
+        items: s.items.filter((n) => n.id !== id),
+        unreadCount:
+          target && !target.read ? Math.max(0, s.unreadCount - 1) : s.unreadCount,
+      }
+    }),
 }))

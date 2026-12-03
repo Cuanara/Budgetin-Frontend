@@ -1,3 +1,4 @@
+
 export type TransactionType = 'income' | 'expense';
 
 export interface Transaction {
@@ -11,7 +12,7 @@ export interface Transaction {
   date: string;
   notes?: string;
   icon?: string;
-  createdAt?: string; // ISO, waktu transaksi dicatat
+  createdAt?: string;
 }
 
 export interface CreateTransactionDto {
@@ -21,6 +22,26 @@ export interface CreateTransactionDto {
   category: string;
   source: string;
   subCategory?: string;
+  savingsGoalId?: string;
+  wishlistId?: string;
   date: string;
   notes?: string;
+}
+
+export interface ApiCategory {
+  id: string;
+  name: string;
+  type: TransactionType;
+  color?: string | null;
+}
+
+export interface ApiTransaction {
+  id: string;
+  category_id: string | null;
+  category?: { id: string; name: string } | null;
+  type: TransactionType;
+  amount: string | number;
+  description: string | null;
+  transaction_date: string;
+  created_at: string;
 }

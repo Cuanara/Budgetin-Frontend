@@ -8,7 +8,7 @@ export class EmailNotVerifiedError extends Error {}
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-const toUser = (u: ApiUser): User => ({ name: u.name, email: u.email })
+const toUser = (u: ApiUser): User => ({ id: u.id, name: u.name, email: u.email })
 
 async function fetchSession(accessToken: string): Promise<AuthResponse> {
   // login hanya mengembalikan token, jadi data user diambil dari /me

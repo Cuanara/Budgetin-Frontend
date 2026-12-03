@@ -7,11 +7,6 @@ interface Props {
   category: BudgetCategory
   income: number
   onDelete: (category: BudgetCategory) => void
-  className?: string
-}interface Props {
-  category: BudgetCategory
-  income: number
-  onDelete: (category: BudgetCategory) => void
   canDelete: boolean
   className?: string
 }
