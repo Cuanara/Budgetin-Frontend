@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Plus } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
 import { WishlistSkeleton } from '../components/skeleton/PageSkeletons'
@@ -7,18 +6,12 @@ import WishlistList from '../features/wishlist/components/WishlistList'
 import WishlistTabs from '../features/wishlist/components/WishlistTabs'
 import WishlistToolbar from '../features/wishlist/components/WishlistToolbar'
 import { useWishlistPage } from '../features/wishlist/hooks/useWishlistPage'
-import { useWishlistStore } from '../stores/wishlistStore'
+import { useWishlistReady } from '../features/wishlist/hooks/useWishlistReady'
 import { formatRupiah } from '../utils/format'
 
 const Wishlist = () => {
   const page = useWishlistPage()
-  const ready = useWishlistStore((s) => s.ready)
-  const ensureLoaded = useWishlistStore((s) => s.ensureLoaded)
-
-  // pastikan data termuat walau hook lain belum memintanya
-  useEffect(() => {
-    void ensureLoaded()
-  }, [ensureLoaded])
+  const ready = useWishlistReady()
 
   return (
     <div className="flex min-w-0 flex-col gap-4 sm:gap-5">

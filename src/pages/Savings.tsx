@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import PageHeader from '../components/layout/PageHeader'
 import { SavingsSkeleton } from '../components/skeleton/PageSkeletons'
 import AddTargetModal from '../features/savings/components/AddTargetModal'
@@ -9,8 +8,8 @@ import SavingsRecentDeposits from '../features/savings/components/SavingsRecentD
 import SavingsSummary from '../features/savings/components/SavingsSummary'
 import SavingsWishlistModal from '../features/savings/components/SavingsWishlistModal'
 import { useSavings } from '../features/savings/hooks/useSavings'
+import { useSavingsLoaded } from '../features/savings/hooks/useSavingsLoaded'
 import { useSavingsModals } from '../features/savings/hooks/useSavingsModals'
-import { useSavingsStore } from '../stores/savingsStore'
 
 const Savings = () => {
   const {
@@ -26,14 +25,7 @@ const Savings = () => {
   } = useSavings()
   const { modal, wishlistItems, openAddTarget, openWishlist, closeModal } =
     useSavingsModals()
-
-  const loaded = useSavingsStore((s) => s.loaded)
-  const fetchGoals = useSavingsStore((s) => s.fetchGoals)
-
-  // pastikan data termuat walau hook lain belum memintanya
-  useEffect(() => {
-    if (!useSavingsStore.getState().loaded) void fetchGoals()
-  }, [fetchGoals])
+  const loaded = useSavingsLoaded()
 
   return (
     <div className="space-y-6">

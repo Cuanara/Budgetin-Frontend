@@ -177,7 +177,8 @@ export const useWishlistStore = create<WishlistState>()(
 
         restore: (id) => {
           set((s) => {
-            const { [id]: _removed, ...rest } = s.flags
+            const rest = { ...s.flags }
+            delete rest[id]
             return {
               flags: rest,
               lastArchivedId: s.lastArchivedId === id ? null : s.lastArchivedId,
