@@ -7,6 +7,7 @@ import CategoryGrid from '../features/budget/components/CategoryGrid'
 import DeleteCategoryModal from '../features/budget/components/DeleteCategoryModal'
 import IncomeCard from '../features/budget/components/IncomeCard'
 import { useBudgetPage } from '../features/budget/hooks/useBudgetPage'
+import { BudgetSkeleton } from '../components/skeleton/PageSkeletons'
 
 const Budget = () => {
   const {
@@ -29,7 +30,7 @@ const Budget = () => {
     return (
       <div className="flex flex-col gap-6">
         <PageHeader title="Budget" />
-        <p className="text-sm text-gray-500">Memuat budget...</p>
+        <BudgetSkeleton />
       </div>
     )
   }
