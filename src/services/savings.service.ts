@@ -65,10 +65,19 @@ export const SavingsService = {
   },
 
   // sistem BE: setoran memindahkan uang dari saldo dompet ke target tabungan
-  async deposit(goalId: string, amount: number): Promise<void> {
+  // wishlistId: setoran untuk barang Wishlist, menaikkan saved_amount-nya
+  async deposit(
+    goalId: string,
+    amount: number,
+    wishlistId?: string,
+  ): Promise<void> {
     await apiClient<unknown>(`${API_PATHS.savingsGoals}/${goalId}/deposits`, {
       method: 'POST',
-      body: JSON.stringify({ amount, deposit_date: todayLocal() }),
+      body: JSON.stringify({
+        amount,
+        deposit_date: todayLocal(),
+        ...(wishlistId ? { wishlist_id: wishlistId } : {}),
+      }),
     })
   },
 

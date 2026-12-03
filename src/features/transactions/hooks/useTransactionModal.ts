@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { SavingsService } from '../../../services/savings.service';
+import { useBalanceStore } from '../../../stores/balanceStore';
 import { useBudgetStore } from '../../../stores/useBudgetStore';
 import { useSavingsStore } from '../../../stores/savingsStore';
 import { useWishlistStore } from '../../../stores/wishlistStore';
 import type { TransactionType } from '../../../types/transaction';
+import type { WishlistItem } from '../../../types/wishlist';
+import { getDaysLeft } from '../../../utils/wishlist';
 
 const EXPENSE_CATEGORIES = [
   'Makan',
@@ -26,6 +30,14 @@ const EXPENSE_SOURCES = [
 
 const MAX_AMOUNT = 999_999_999_999;
 
+// Wishlist tujuan setoran: yang belum terkumpul penuh dan paling dekat habis masa tundanya
+const pickWishlistTarget = (items: WishlistItem[]) =>
+  [...items].sort(
+    (a, b) =>
+      Number(a.saved >= a.price) - Number(b.saved >= b.price) ||
+      getDaysLeft(a) - getDaysLeft(b),
+  )[0];
+
 interface Params {
   onSuccess: () => void;
 }
@@ -34,7 +46,6 @@ interface FormErrors {
   amount?: string;
   title?: string;
   date?: string;
-  wishlist?: string;
   savings?: string;
 }
 
@@ -53,6 +64,8 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
   const fetchCategories = useBudgetStore((s) => s.fetchCategories);
   const fetchTransactions = useBudgetStore((s) => s.fetchTransactions);
 
+  const fetchBalance = useBalanceStore((s) => s.fetchBalance);
+
   const savingsGoals = useSavingsStore((s) => s.goals);
   const fetchSavingsGoals = useSavingsStore((s) => s.fetchGoals);
 
@@ -65,10 +78,10 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
     void loadWishlists();
   }, [loadWishlists]);
 
-  // Filter menggunakan useMemo agar tidak membuat array baru
-  // pada setiap render jika data Wishlist belum berubah.
-  const wishlistItems = useMemo(
-    () => allWishlistItems.filter((item) => !item.decision),
+  // Wishlist tujuan setoran dipilih otomatis (tanpa dipilih user).
+  const wishlistTarget = useMemo(
+    () =>
+      pickWishlistTarget(allWishlistItems.filter((item) => !item.decision)),
     [allWishlistItems],
   );
 
@@ -93,7 +106,6 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
   );
   const [source, setSource] = useState<string>(EXPENSE_SOURCES[0]);
   const [selectedSubCategory, setSelectedSubCategory] = useState('');
-  const [wishlistId, setWishlistId] = useState('');
   const [date, setDate] = useState(todayLocal);
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
@@ -153,8 +165,6 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
 
   const updateSubCategory = (value: string) => {
     setSelectedSubCategory(value);
-    setWishlistId('');
-    clearError('wishlist');
     clearError('savings');
   };
 
@@ -214,17 +224,13 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
 
     if (isIncome && category === 'Tabungan') {
       if (subCategory === WISHLIST_OPTION) {
-        const selectedItem = wishlistItems.find(
-          (item) => item.id === wishlistId,
-        );
-
-        if (!selectedItem) {
-          next.wishlist = 'Pilih barang Wishlist terlebih dahulu.';
+        // tidak perlu memilih: masuk otomatis ke wishlist yang paling mendesak
+        if (!wishlistTarget) {
+          next.savings = 'Belum ada wishlist aktif. Buat wishlist dulu.';
         } else {
-          selectedWishlistId = selectedItem.id;
-          // setiap wishlist membawa target tabungan miliknya dari BE
+          selectedWishlistId = wishlistTarget.id;
           selectedGoalId =
-            selectedItem.savingsGoalId ?? getSelectedSavingsGoal()?.id;
+            wishlistTarget.savingsGoalId ?? getSelectedSavingsGoal()?.id;
 
           if (!selectedGoalId) {
             next.savings = 'Target tabungan untuk Wishlist belum tersedia.';
@@ -248,6 +254,20 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
     submitting.current = true;
 
     try {
+      // Setoran Wishlist: BE hanya mengenali wishlist_id di endpoint setoran
+      // tabungan (bukan di /transactions), jadi langsung ke sana.
+      if (selectedWishlistId && selectedGoalId) {
+        await SavingsService.deposit(selectedGoalId, amount, selectedWishlistId);
+        await Promise.all([
+          fetchSavingsGoals(),
+          fetchWishlists(),
+          fetchBalance(),
+        ]);
+        showToast('Setoran wishlist berhasil disimpan!');
+        onSuccess();
+        return;
+      }
+
       await addTransaction({
         type,
         amount,
@@ -257,17 +277,12 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
         subCategory:
           isIncome && category === 'Tabungan' ? subCategory : undefined,
         savingsGoalId: selectedGoalId,
-        wishlistId: selectedWishlistId,
         date,
         notes: notes.trim(),
       });
 
       if (isIncome && category === 'Tabungan') {
         await fetchSavingsGoals();
-
-        if (selectedWishlistId) {
-          await fetchWishlists();
-        }
       }
 
       await fetchTransactions();
@@ -292,7 +307,6 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
       category,
       source,
       subCategory: subCategory ?? '',
-      wishlistId,
       date,
       notes,
     },
@@ -301,7 +315,7 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
     categories,
     sources: EXPENSE_SOURCES,
     savingsCategories,
-    wishlistItems,
+    wishlistTarget,
     selectType,
     handleAmountInput,
     addPreset,
@@ -310,10 +324,6 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
     setCategory,
     setSource,
     setSubCategory: updateSubCategory,
-    setWishlistId: (value: string) => {
-      setWishlistId(value);
-      clearError('wishlist');
-    },
     setNotes,
     handleSubmit,
   };

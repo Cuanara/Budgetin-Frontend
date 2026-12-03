@@ -1,4 +1,3 @@
-
 import clsx from 'clsx'
 import { ArrowDown, ArrowUp, Check, X } from 'lucide-react'
 import { useId } from 'react'
@@ -22,7 +21,6 @@ const TransactionModalContent = ({ onClose }: ContentProps) => {
   const nameId = useId()
   const dateId = useId()
   const notesId = useId()
-  const wishlistId = useId()
 
   const form = useTransactionModal({ onSuccess: onClose })
   const { values, errors } = form
@@ -30,11 +28,6 @@ const TransactionModalContent = ({ onClose }: ContentProps) => {
   const isIncome = values.type === 'income'
   const showSavingsCategory = isIncome && values.category === 'Tabungan'
   const showWishlist = showSavingsCategory && values.subCategory === 'Wishlist'
-
-  const wishlistOptions = form.wishlistItems.map((item) => ({
-    value: item.id,
-    label: item.name,
-  }))
 
   return (
     <Modal open onClose={onClose} labelledBy={titleId} size="md">
@@ -185,46 +178,24 @@ const TransactionModalContent = ({ onClose }: ContentProps) => {
               onChange={form.setSubCategory}
             />
 
-            {errors.savings && (
-              <p className="mt-1.5 text-xs text-danger">{errors.savings}</p>
+            {showWishlist && form.wishlistTarget && (
+              <p className="mt-1.5 text-xs text-gray-500">
+                Otomatis masuk ke wishlist{' '}
+                <span className="font-medium text-gray-700">
+                  {form.wishlistTarget.name}
+                </span>
+                .
+              </p>
             )}
-          </div>
-        )}
 
-        {/* Pilih barang Wishlist */}
-        {showWishlist && (
-          <div className="mt-4">
-            <label htmlFor={wishlistId} className={LABEL_CLASS}>
-              Pilih Wishlist<span className="text-danger">*</span>
-            </label>
-
-            <select
-              id={wishlistId}
-              value={values.wishlistId}
-              onChange={(e) => form.setWishlistId(e.target.value)}
-              aria-invalid={Boolean(errors.wishlist)}
-              className={clsx(
-                'h-12 w-full rounded-xl border bg-white px-3 text-sm text-gray-700 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20',
-                fieldTone(Boolean(errors.wishlist)),
-              )}
-            >
-              <option value="">Pilih barang Wishlist</option>
-
-              {wishlistOptions.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-
-            {form.wishlistItems.length === 0 && (
+            {showWishlist && !form.wishlistTarget && (
               <p className="mt-1.5 text-xs text-gray-500">
                 Belum ada Wishlist aktif. Tambahkan Wishlist terlebih dahulu.
               </p>
             )}
 
-            {errors.wishlist && (
-              <p className="mt-1.5 text-xs text-danger">{errors.wishlist}</p>
+            {errors.savings && (
+              <p className="mt-1.5 text-xs text-danger">{errors.savings}</p>
             )}
           </div>
         )}

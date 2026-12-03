@@ -7,10 +7,18 @@ export const getDaysLeft = (item: WishlistItem) =>
 export const getShortfall = (item: WishlistItem) =>
   Math.max(0, item.price - item.saved)
 
+// Persen untuk tampilan: di bawah 1% ditampilkan 1 desimal
+// supaya progres kecil tidak terlihat 0%.
+const toPercent = (part: number, whole: number) => {
+  if (whole <= 0 || part <= 0) return 0
+
+  const raw = Math.min(100, (part / whole) * 100)
+
+  return raw < 1 ? Math.max(0.1, Math.round(raw * 10) / 10) : Math.round(raw)
+}
+
 export const getProgressPercent = (item: WishlistItem) =>
-  item.price > 0
-    ? Math.min(100, Math.round((item.saved / item.price) * 100))
-    : 0
+  toPercent(item.saved, item.price)
 
 // Progres masa tunda (berdasarkan hari), beda dengan progres dana di atas
 export const getDayProgressPercent = (item: WishlistItem) =>
@@ -59,7 +67,7 @@ export const normalizeLink = (link: string) => {
 
 // Persen saldo terhadap harga (dipakai modal "Saldo belum cukup")
 export const getBalancePercent = (balance: number, price: number) =>
-  price > 0 ? Math.min(100, Math.round((balance / price) * 100)) : 0
+  toPercent(balance, price)
 
 // Pembulatan ke Rp10 rb terdekat, sesuai contoh "sekitar Rp 80 rb"
 export const getSavingPerDay = (shortfall: number, days: number) =>
