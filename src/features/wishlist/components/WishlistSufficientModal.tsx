@@ -53,7 +53,7 @@ const WishlistSufficientModal = () => {
       <button
         type="button"
         onClick={buy}
-        className="mt-5 w-full cursor-pointer rounded-full bg-[#0F1F17] py-3.5 text-sm font-medium text-white transition-colors hover:bg-black"
+        className="mt-5 w-full cursor-pointer rounded-full bg-[#0B3B24] py-3.5 text-sm font-medium text-white transition-colors hover:bg-[#08301d]"
       >
         Arahkan ke Link Pembelian
       </button>

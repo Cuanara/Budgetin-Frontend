@@ -103,7 +103,7 @@ const WishlistInsufficientModal = () => {
       <button
         type="button"
         onClick={confirm}
-        className="mt-4 w-full cursor-pointer rounded-full bg-[#0F1F17] py-3.5 text-sm font-medium text-white transition-colors hover:bg-black"
+        className="mt-4 w-full cursor-pointer rounded-full bg-[#0B3B24] py-3.5 text-sm font-medium text-white transition-colors hover:bg-[#08301d]"
       >
         Masukkan wishlist pada tabungan
       </button>

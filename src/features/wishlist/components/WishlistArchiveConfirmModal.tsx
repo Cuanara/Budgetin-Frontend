@@ -29,9 +29,9 @@ const WishlistArchiveConfirmModal = ({ open, onCancel, onConfirm }: Props) => (
       <button
         type="button"
         onClick={onCancel}
-        className="cursor-pointer rounded-full bg-white py-3.5 text-sm font-medium text-gray-900 ring-1 ring-gray-300 transition-colors hover:bg-gray-50"
+        className="cursor-pointer rounded-full bg-white py-3.5 text-sm font-medium text-gray-500 ring-1 ring-gray-300 transition-colors hover:bg-gray-50"
       >
-        Belum
+        Batal
       </button>
       <button
         type="button"

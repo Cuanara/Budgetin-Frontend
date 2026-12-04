@@ -55,7 +55,7 @@ const WishlistExpiredModal = ({ item, onDecide }: Props) => (
       <button
         type="button"
         onClick={() => onDecide(item.id, 'bought')}
-        className="cursor-pointer rounded-full bg-[#0F1F17] py-3.5 text-sm font-medium text-white transition-colors hover:bg-black"
+        className="cursor-pointer rounded-full bg-[#0B3B24] py-3.5 text-sm font-medium text-white transition-colors hover:bg-[#08301d]"
       >
         Masih
       </button>
