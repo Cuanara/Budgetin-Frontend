@@ -3,13 +3,20 @@ import { createPortal } from 'react-dom'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
-export type WishlistFilter = 'all' | 'running' | 'done'
+export type WishlistFilter =
+  | 'all'
+  | 'running'
+  | 'done'
+  | 'reached'
+  | 'unreached'
 export type WishlistSort = 'smallest' | 'largest' | 'oldest' | 'newest'
 
+// Tanpa "Semua": klik pilihan yang sedang aktif untuk membatalkan filter
 const FILTER_OPTIONS: { value: WishlistFilter; label: string }[] = [
-  { value: 'all', label: 'Semua' },
-  { value: 'running', label: 'Masa tunda berjalan' },
-  { value: 'done', label: 'Masa tunda selesai' },
+  { value: 'running', label: 'Masa Tunda Belum Selesai' },
+  { value: 'done', label: 'Masa Tunda Sudah Selesai' },
+  { value: 'reached', label: 'Sudah Tercapai' },
+  { value: 'unreached', label: 'Belum Tercapai' },
 ]
 
 const SORT_OPTIONS: { value: WishlistSort; label: string }[] = [
@@ -173,37 +180,38 @@ const WishlistToolbar = ({
   onSortChange,
 }: Props) => {
   return (
-    <div className="relative flex w-full min-w-0 items-center gap-2">
-      {/* Search */}
-      <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-[#E5EEE8] bg-white px-3 shadow-sm focus-within:border-[#0B3B24]">
-        <Search
-          size={14}
-          className="shrink-0 text-gray-400"
-        />
+    <div className="relative flex w-full min-w-0 items-center justify-between gap-2">
+      {/* Search + Filter */}
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <label className="flex h-10 w-full min-w-0 max-w-[220px] items-center gap-2 rounded-full border border-[#E5EEE8] bg-white px-3 shadow-sm focus-within:border-[#0B3B24]">
+          <Search
+            size={14}
+            className="shrink-0 text-gray-400"
+          />
 
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => onQueryChange(e.target.value)}
-          placeholder="Cari"
-          aria-label="Cari wishlist"
-          className="w-full min-w-0 bg-transparent text-[11px] outline-none placeholder:text-gray-400"
-        />
-      </label>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => onQueryChange(e.target.value)}
+            placeholder="Cari"
+            aria-label="Cari wishlist"
+            className="w-full min-w-0 bg-transparent text-[11px] outline-none placeholder:text-gray-400"
+          />
+        </label>
 
-      {/* Filter */}
-      <MenuButton
-        icon={<SlidersHorizontal size={15} />}
-        label="Filter"
-        options={FILTER_OPTIONS}
-        value={filter}
-        onChange={onFilterChange}
-      />
+        <MenuButton
+          icon={<SlidersHorizontal size={15} />}
+          label="Filter"
+          options={FILTER_OPTIONS}
+          value={filter}
+          onChange={(next) => onFilterChange(next === filter ? 'all' : next)}
+        />
+      </div>
 
       {/* Sorting */}
       <MenuButton
         icon={<ArrowDownUp size={15} />}
-        label="Urutkan"
+        label="Urutkan Dari"
         options={SORT_OPTIONS}
         value={sort}
         onChange={onSortChange}

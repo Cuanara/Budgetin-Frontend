@@ -23,9 +23,10 @@ const Wishlist = () => {
           type="button"
           onClick={page.openForm}
           aria-label="Tambah wishlist"
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#0B1720] text-white shadow-sm transition hover:bg-[#173D2B] sm:size-12"
+          className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#0B3B24] px-4 text-xs font-medium text-white shadow-sm transition hover:bg-[#08301d] sm:h-12"
         >
-          <Plus size={21} />
+          <Plus size={16} />
+          <span className="hidden sm:inline">Tambah Wishlist</span>
         </button>
 
         <WishlistTabs
@@ -42,9 +43,9 @@ const Wishlist = () => {
           {page.hasExpired && (
             <div
               role="alert"
-              className="flex flex-col gap-3 rounded-2xl bg-[#E9230B] p-4 text-white sm:p-5"
+              className="flex flex-col gap-3 rounded-2xl bg-[#E9230B] p-4 text-white sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-5"
             >
-              <div>
+              <div className="min-w-0">
                 <p className="text-[10px] font-semibold uppercase tracking-wide">
                   Masa tunda berakhir
                 </p>
@@ -57,7 +58,7 @@ const Wishlist = () => {
               <button
                 type="button"
                 onClick={page.showExpired}
-                className="w-full rounded-full bg-white py-2.5 text-xs font-semibold text-[#0B3B24] transition hover:bg-emerald-50"
+                className="w-full shrink-0 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-[#0B3B24] transition hover:bg-emerald-50 sm:w-auto"
               >
                 Lihat Wishlist
               </button>
@@ -65,15 +66,19 @@ const Wishlist = () => {
           )}
 
           {/* Ringkasan saldo tabungan */}
-          <section className="flex min-w-0 flex-col gap-2 rounded-2xl bg-[#0B3B24] p-4 text-white sm:p-5">
-            <p className="text-[10px] font-medium">Saldo Tabungan Wishlist</p>
+          <section className="flex min-w-0 flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
+            <div className="min-w-0">
+              <p className="text-[10px] font-medium text-[#26382D]">
+                Saldo Tabungan Wishlist
+              </p>
 
-            <p className="text-2xl font-bold leading-tight sm:text-3xl">
-              {formatRupiah(page.totalSaved)}
-            </p>
+              <p className="mt-1 text-2xl font-bold leading-tight text-[#0B3B24] sm:text-3xl">
+                {formatRupiah(page.totalSaved)}
+              </p>
+            </div>
 
             {page.totalShortfall > 0 && (
-              <p className="max-w-sm text-[10px] leading-relaxed text-emerald-100 sm:text-xs">
+              <p className="max-w-xs text-[10px] leading-relaxed text-[#26382D] sm:text-right sm:text-xs">
                 Kamu masih perlu menabung {formatRupiah(page.totalShortfall)} lagi
                 untuk mencapai semua target wishlistmu
               </p>

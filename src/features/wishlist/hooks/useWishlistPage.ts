@@ -25,6 +25,8 @@ export const useWishlistPage = () => {
     .filter((item) => {
       if (filter === 'running') return getDaysLeft(item) > 0
       if (filter === 'done') return getDaysLeft(item) <= 0
+      if (filter === 'reached') return item.saved >= item.price
+      if (filter === 'unreached') return item.saved < item.price
       return true
     })
     .sort((a, b) => {
