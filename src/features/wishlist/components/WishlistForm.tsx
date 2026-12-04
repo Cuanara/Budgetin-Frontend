@@ -1,4 +1,4 @@
-import { ChevronDown, CircleAlert } from 'lucide-react'
+import { ChevronDown, ChevronUp, CircleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
@@ -15,7 +15,10 @@ import type {
 interface Props {
   open: boolean
   onClose: () => void
-  onSubmit: (values: WishlistFormValues) => void
+  // kembalikan false kalau gagal disimpan, supaya form tetap terbuka
+  onSubmit: (
+    values: WishlistFormValues,
+  ) => boolean | void | Promise<boolean | void>
 }
 
 const inputClass =
@@ -44,6 +47,7 @@ const WishlistForm = ({ open, onClose, onSubmit }: Props) => {
   const [delayDays, setDelayDays] = useState<number>(DEFAULT_DELAY_DAYS)
   const [isCustom, setIsCustom] = useState(false)
   const [customDays, setCustomDays] = useState(String(MIN_DELAY_DAYS))
+  const [submitting, setSubmitting] = useState(false)
 
   // tutup dengan tombol Esc
   useEffect(() => {
@@ -63,6 +67,9 @@ const WishlistForm = ({ open, onClose, onSubmit }: Props) => {
   const canSubmit =
     name.trim() !== '' && price > 0 && effectiveDays >= MIN_DELAY_DAYS
 
+  const stepDays = (delta: number) =>
+    setCustomDays(String(Math.max(1, (Number(customDays) || 0) + delta)))
+
   const reset = () => {
     setName('')
     setLink('')
@@ -74,18 +81,28 @@ const WishlistForm = ({ open, onClose, onSubmit }: Props) => {
     setCustomDays(String(MIN_DELAY_DAYS))
   }
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!canSubmit) return
-    onSubmit({
-      name: name.trim(),
-      link: link.trim(),
-      price,
-      category,
-      delayDays: effectiveDays,
-    })
-    reset()
-    onClose()
+    if (!canSubmit || submitting) return
+
+    setSubmitting(true)
+    try {
+      const result = await onSubmit({
+        name: name.trim(),
+        link: link.trim(),
+        price,
+        category,
+        delayDays: effectiveDays,
+      })
+
+      // gagal: biarkan form terbuka dengan isian yang sama
+      if (result === false) return
+
+      reset()
+      onClose()
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -135,7 +152,7 @@ const WishlistForm = ({ open, onClose, onSubmit }: Props) => {
           <input
             id="wl-price"
             inputMode="numeric"
-            className="w-full bg-transparent text-sm font-semibold outline-none"
+            className="w-full bg-transparent text-lg font-semibold text-[#0F1F17] outline-none placeholder:text-gray-300"
             value={formatDigits(priceDigits)}
             onChange={(e) =>
               setPriceDigits(e.target.value.replace(/\D/g, '').slice(0, 12))
@@ -199,15 +216,35 @@ const WishlistForm = ({ open, onClose, onSubmit }: Props) => {
           ))}
 
           {isCustom ? (
-            <div className="inline-flex items-center gap-1 rounded-full bg-[#0B3B24] py-1.5 pl-4 pr-3 text-white">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0B3B24] py-1.5 pl-4 pr-3 text-white">
               <input
                 type="number"
                 min={1}
                 value={customDays}
                 onChange={(e) => setCustomDays(e.target.value)}
                 aria-label="Jumlah hari masa tunda"
-                className="w-10 bg-transparent text-center text-xs font-medium outline-none"
+                className="w-7 bg-transparent text-center text-xs font-medium outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
+
+              <span className="flex flex-col">
+                <button
+                  type="button"
+                  onClick={() => stepDays(1)}
+                  aria-label="Tambah satu hari"
+                  className="cursor-pointer leading-none hover:text-emerald-200"
+                >
+                  <ChevronUp size={10} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepDays(-1)}
+                  aria-label="Kurangi satu hari"
+                  className="cursor-pointer leading-none hover:text-emerald-200"
+                >
+                  <ChevronDown size={10} />
+                </button>
+              </span>
+
               <span className="text-xs font-medium">Hari</span>
             </div>
           ) : (
@@ -233,10 +270,10 @@ const WishlistForm = ({ open, onClose, onSubmit }: Props) => {
 
         <button
           type="submit"
-          disabled={!canSubmit}
+          disabled={!canSubmit || submitting}
           className="mt-4 w-full cursor-pointer rounded-full bg-[#0B3B24] py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Simpan wishlist
+          {submitting ? 'Menyimpan...' : 'Simpan wishlist'}
         </button>
         <p className="mt-3 text-[11px] leading-relaxed text-gray-600">
           Wishlist disimpan dulu. Notifikasi baru muncul saat masa tunda berakhir.
