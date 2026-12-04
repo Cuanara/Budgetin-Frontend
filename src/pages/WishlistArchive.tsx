@@ -1,5 +1,4 @@
 import PageHeader from '../components/layout/PageHeader'
-import Toast from '../components/ui/Toast'
 import WishlistArchiveCard from '../features/wishlist/components/WishlistArchiveCard'
 import WishlistArchiveSummary from '../features/wishlist/components/WishlistArchiveSummary'
 import WishlistDeleteConfirmModal from '../features/wishlist/components/WishlistDeleteConfirmModal'
@@ -11,17 +10,14 @@ const WishlistArchive = () => {
     items,
     activeCount,
     totalHeld,
-    toast,
-    dismissToast,
     pendingItem,
-    restoreItem,
     requestDelete,
     cancelDelete,
     confirmDelete,
   } = useWishlistArchive()
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader title="Arsip Wishlist" />
 
       <div className="flex justify-end">
@@ -31,7 +27,7 @@ const WishlistArchive = () => {
       <WishlistArchiveSummary total={totalHeld} count={items.length} />
 
       {items.length === 0 ? (
-        <div className="rounded-3xl bg-white p-10 text-center text-sm text-gray-500 shadow-sm">
+        <div className="rounded-2xl bg-white p-10 text-center text-sm text-gray-500 shadow-sm">
           Belum ada barang di arsip.
         </div>
       ) : (
@@ -41,14 +37,13 @@ const WishlistArchive = () => {
               <WishlistArchiveCard
                 key={item.id}
                 item={item}
-                onRestore={restoreItem}
                 onDelete={requestDelete}
               />
             ))}
           </ul>
-          <p className="text-center text-xs text-gray-500">
-            Hapus permanen akan menghilangkan barang dari sistem dan tidak bisa
-            dikembalikan.
+          <p className="text-center text-xs italic text-gray-500">
+            Item yang sudah 30 hari berada di arsip wishlist akan otomatis
+            terhapus.
           </p>
         </>
       )}
@@ -58,18 +53,6 @@ const WishlistArchive = () => {
         onCancel={cancelDelete}
         onConfirm={confirmDelete}
       />
-
-      {toast && (
-        <Toast
-          message={toast.message}
-          actionLabel="Urungkan"
-          onAction={() => {
-            toast.onUndo()
-            dismissToast()
-          }}
-          onClose={dismissToast}
-        />
-      )}
     </div>
   )
 }

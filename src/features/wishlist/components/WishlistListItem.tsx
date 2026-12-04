@@ -10,19 +10,20 @@ interface Props {
 const WishlistListItem = ({ item }: Props) => {
   const daysLeft = getDaysLeft(item)
   const done = daysLeft <= 0
+  const reached = item.saved >= item.price
   const percent = getProgressPercent(item)
 
-  const badge = done
-    ? 'Masa Tunda Selesai'
-    : `Sisa ${daysLeft} Hari`
+  const badge = reached
+    ? 'Tercapai'
+    : done
+      ? 'Masa Tunda Selesai'
+      : `Masa Tunda Sisa ${daysLeft} Hari`
 
-  const buttonClass = `mt-3 block w-full rounded-full py-2.5 text-center text-[10px] font-semibold text-white transition-colors sm:text-xs ${
-    done
-      ? 'bg-[#0B3B24] hover:bg-[#08301d]'
-      : 'bg-[#888888] hover:bg-[#737373]'
-  }`
-
-  const needsMove = done && percent < 100
+  const badgeClass = reached
+    ? 'bg-[#BBF7D0] text-[#166534]'
+    : done
+      ? 'bg-[#D1FAE5] text-[#0B3B24]'
+      : 'bg-[#E5E7EB] text-[#6B7280]'
 
   return (
     <li className="min-w-0 rounded-2xl bg-white p-3.5 shadow-[0_3px_14px_rgba(0,0,0,0.06)] transition hover:shadow-md sm:rounded-3xl sm:p-5">
@@ -34,7 +35,9 @@ const WishlistListItem = ({ item }: Props) => {
           {item.name}
         </Link>
 
-        <span className="max-w-[115px] shrink-0 truncate rounded-full bg-[#0B3B24] px-2 py-1 text-center text-[8px] font-medium text-white sm:max-w-none sm:px-2.5 sm:text-[10px]">
+        <span
+          className={`max-w-[140px] shrink-0 truncate rounded-full px-2 py-1 text-center text-[8px] font-medium sm:max-w-none sm:px-2.5 sm:text-[10px] ${badgeClass}`}
+        >
           {badge}
         </span>
       </div>
@@ -43,43 +46,34 @@ const WishlistListItem = ({ item }: Props) => {
         {formatRupiah(item.price)}
       </p>
 
-      <div className="mt-3 flex items-center gap-2">
-        <div
-          role="progressbar"
-          aria-label={`Progress tabungan ${item.name}`}
-          aria-valuenow={percent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#E5EEE8]"
-        >
+      {!reached && (
+        <div className="mt-3 flex items-center gap-2">
           <div
-            className="h-full rounded-full bg-[#0B3B24] transition-all"
-            style={{ width: `${percent}%` }}
-          />
+            role="progressbar"
+            aria-label={`Progress tabungan ${item.name}`}
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#E5EEE8]"
+          >
+            <div
+              className="h-full rounded-full bg-[#0B3B24] transition-all"
+              style={{ width: `${percent}%` }}
+            />
+          </div>
+
+          <span className="shrink-0 text-[9px] text-[#52675A]">
+            {percent}%
+          </span>
         </div>
-
-        <span className="shrink-0 text-[9px] text-[#52675A]">
-          {percent}%
-        </span>
-      </div>
-
-      {needsMove ? (
-        <Link to="/savings" className={buttonClass}>
-          Pindahkan Ke Wishlist Pada Tabungan
-        </Link>
-      ) : item.link ? (
-        <button
-          type="button"
-          onClick={() => window.open(item.link, '_blank', 'noopener,noreferrer')}
-          className={buttonClass}
-        >
-          Buka Link Pembelian
-        </button>
-      ) : (
-        <Link to={`/wishlist/${item.id}`} className={buttonClass}>
-          Lihat Detail
-        </Link>
       )}
+
+      <Link
+        to={`/wishlist/${item.id}`}
+        className="mt-3 block w-full rounded-xl border border-[#B7DCC4] bg-[#E8F5EC] py-2.5 text-center text-[10px] font-semibold text-[#0B3B24] shadow-sm transition-colors hover:bg-[#DCEFE2] sm:text-xs"
+      >
+        Lihat Detail
+      </Link>
     </li>
   )
 }

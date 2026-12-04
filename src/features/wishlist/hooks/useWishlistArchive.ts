@@ -36,7 +36,6 @@ export const useWishlistArchive = () => {
     const snapshot = items.find((item) => item.id === id)
     if (!snapshot) return
 
-    // TODO: ganti dengan PATCH ke BE (kembalikan ke wishlist aktif)
     restore(id)
     setToast({
       message: `${snapshot.name} dikembalikan ke wishlist`,
@@ -48,7 +47,6 @@ export const useWishlistArchive = () => {
   const cancelDelete = () => setPendingDeleteId(null)
 
   const confirmDelete = (id: string) => {
-    // TODO: ganti dengan DELETE ke BE (permanen)
     remove(id)
     setPendingDeleteId(null)
   }

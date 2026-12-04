@@ -9,8 +9,8 @@ interface Props {
 const tabClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[10px] transition-colors sm:px-5 sm:py-2.5 sm:text-xs ${
     isActive
-      ? 'bg-[#0B1720] font-semibold text-white'
-      : 'text-[#52675A] hover:bg-emerald-50'
+      ? 'bg-[#0B3B24] font-semibold text-white'
+      : 'text-[#26382D] hover:bg-emerald-50'
   }`
 
 const WishlistTabs = ({ activeCount, archivedCount }: Props) => (
