@@ -66,3 +66,22 @@ export interface CreateAllocationPayload {
   percentage: number
   source_allocation_id?: string
 }
+
+export type LeftoverDestination = 'next-budget' | 'wishlist' | 'emergency'
+
+export interface BudgetLeftover {
+  monthLabel: string // contoh: "November"
+  leftover: number
+  totalBudget: number
+  spent: number
+}
+
+export interface BudgetHistoryItem {
+  id: string
+  monthLabel: string // contoh: "November"
+  allocatedOn: string // contoh: "30 November 2026"
+  destinationLabel: string // contoh: "Tabungan - Wishlist"
+  amount: number
+  totalIncome: number
+  spent: number
+}

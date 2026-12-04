@@ -6,6 +6,7 @@ import PageHeader from '../components/layout/PageHeader'
 import CategoryGrid from '../features/budget/components/CategoryGrid'
 import DeleteCategoryModal from '../features/budget/components/DeleteCategoryModal'
 import IncomeCard from '../features/budget/components/IncomeCard'
+import LeftoverModal from '../features/budget/components/LeftoverModal'
 import { useBudgetPage } from '../features/budget/hooks/useBudgetPage'
 import { BudgetSkeleton } from '../components/skeleton/PageSkeletons'
 
@@ -24,6 +25,9 @@ const Budget = () => {
     closeToast,
     handleAddCategory,
     handleDeleteCategory,
+    leftover,
+    closeLeftover,
+    submitLeftover,
   } = useBudgetPage()
 
   if (loading) {
@@ -91,6 +95,14 @@ const Budget = () => {
           category={categoryToDelete}
           onConfirm={() => handleDeleteCategory(categoryToDelete)}
           onClose={() => setCategoryToDelete(null)}
+        />
+      )}
+
+      {leftover && (
+        <LeftoverModal
+          data={leftover}
+          onSelect={submitLeftover}
+          onClose={closeLeftover}
         />
       )}
 

@@ -3,7 +3,7 @@ import type { BudgetState } from '../types/budget'
 export const BUDGET_STORAGE_KEY = 'budgetin:budget:v2'
 export const MAX_INCOME = 1_000_000_000_000
 export const MAX_CATEGORY_NAME_LENGTH = 24
-export const QUICK_PERCENTS = [5, 10, 15, 30] as const
+export const QUICK_PERCENTS = [5, 10, 15, 20] as const
 
 export const CATEGORY_COLORS = [
   '#12b76a',
