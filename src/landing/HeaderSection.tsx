@@ -95,7 +95,6 @@ export const HeaderSection = () => {
           </Link>
         </div>
 
-        {/* Tombol hamburger, hanya tampil di layar HP */}
         <button
           type="button"
           onClick={toggleMenu}
@@ -108,7 +107,6 @@ export const HeaderSection = () => {
         </button>
       </div>
 
-      {/* Panel menu di layar HP */}
       <nav
         id="menu-mobile"
         aria-label="Menu"
