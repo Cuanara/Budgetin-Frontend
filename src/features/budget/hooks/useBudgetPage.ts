@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { ApiError } from '../../../services/apiClient'
 import type { AddCategoryInput, BudgetCategory } from '../../../types/budget'
 import { useBudget } from './useBudget'
+import { useLeftoverPrompt } from './useLeftoverPrompt'
 
 const getErrorMessage = (err: unknown, fallback: string) => {
   if (err instanceof ApiError) {
@@ -29,6 +30,9 @@ export const useBudgetPage = () => {
   const closeToast = useCallback(() => {
     setToastMessage(null)
   }, [])
+
+  const { leftover, closeLeftover, submitLeftover } =
+    useLeftoverPrompt(setToastMessage)
 
   const handleAddCategory = useCallback(
     async (input: AddCategoryInput): Promise<boolean> => {
@@ -71,5 +75,8 @@ export const useBudgetPage = () => {
     closeToast,
     handleAddCategory,
     handleDeleteCategory,
+    leftover,
+    closeLeftover,
+    submitLeftover,
   }
 }

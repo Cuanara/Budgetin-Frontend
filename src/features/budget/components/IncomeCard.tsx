@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import Button from '../../../components/ui/Button'
 import { formatRupiah } from '../../../utils/format'
 
@@ -18,14 +19,16 @@ const IncomeCard = ({ income, onAddCategory }: Props) => (
         </div>
       </div>
 
-      <Button
-        type="button"
-        variant="outline"
-        fullWidth={false}
-        onClick={onAddCategory}
-      >
+      <Button type="button" fullWidth={false} onClick={onAddCategory}>
         + Tambah kategori
       </Button>
+
+      <Link
+        to="/budget/riwayat"
+        className="ml-auto inline-flex h-12 items-center rounded-full bg-[#E8F5EC] px-5 text-xs font-medium text-[#0B3B24] transition hover:bg-[#DCF3E5]"
+      >
+        Riwayat Alokasi Budget
+      </Link>
     </div>
   </section>
 )
