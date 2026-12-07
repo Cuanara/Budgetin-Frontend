@@ -1,3 +1,4 @@
+import { Eye } from 'lucide-react'
 import type { Transaction } from '../../../types/transaction'
 import { formatRupiah } from '../../../utils/format'
 import { formatTxDate } from '../format'
@@ -12,6 +13,9 @@ const amountColor = (isIncome: boolean) =>
 
 const typeLabel = (isIncome: boolean) =>
   isIncome ? 'Pemasukan' : 'Pengeluaran'
+
+const VIEW_BUTTON =
+  'grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-[#26382D] transition hover:bg-[#EDF3EE] focus-visible:bg-[#EDF3EE] focus-visible:outline-2 focus-visible:outline-[#0B3B24]'
 
 const TransactionTable = ({ rows, onSelect }: Props) => {
   if (rows.length === 0) {
@@ -39,12 +43,12 @@ const TransactionTable = ({ rows, onSelect }: Props) => {
           return (
             <li
               key={t.id}
-              className="border-b border-[#EDF1ED] last:border-b-0"
+              className="flex items-start border-b border-[#EDF1ED] last:border-b-0"
             >
               <button
                 type="button"
                 onClick={() => onSelect(t.id)}
-                className="group flex w-full min-w-0 cursor-pointer items-start justify-between gap-3 rounded-2xl px-3.5 py-4 text-left transition hover:bg-[#F1F7F3] active:bg-[#F1F7F3] focus-visible:bg-[#F1F7F3] focus-visible:outline-2 focus-visible:outline-[#0B3B24]"
+                className="group flex min-w-0 flex-1 cursor-pointer items-start justify-between gap-3 rounded-2xl px-3.5 py-4 text-left transition hover:bg-[#F1F7F3] active:bg-[#F1F7F3] focus-visible:bg-[#F1F7F3] focus-visible:outline-2 focus-visible:outline-[#0B3B24]"
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-medium text-[#111C16]">
@@ -71,6 +75,16 @@ const TransactionTable = ({ rows, onSelect }: Props) => {
                   {formatRupiah(t.amount)}
                 </p>
               </button>
+
+              {/* Aksi mata: tombol terpisah (bukan di dalam tombol kartu) */}
+              <button
+                type="button"
+                aria-label={`Lihat detail transaksi ${note}`}
+                onClick={() => onSelect(t.id)}
+                className={`${VIEW_BUTTON} mt-3.5 mr-1`}
+              >
+                <Eye size={18} aria-hidden="true" />
+              </button>
             </li>
           )
         })}
@@ -80,11 +94,12 @@ const TransactionTable = ({ rows, onSelect }: Props) => {
       <div className="hidden lg:block">
         <table className="w-full table-fixed text-left text-xs xl:text-sm">
           <colgroup>
+            <col className="w-[15%]" />
+            <col className="w-[24%]" />
             <col className="w-[17%]" />
-            <col className="w-[27%]" />
+            <col className="w-[15%]" />
             <col className="w-[19%]" />
-            <col className="w-[17%]" />
-            <col className="w-[20%]" />
+            <col className="w-[10%]" />
           </colgroup>
 
           <thead>
@@ -94,6 +109,7 @@ const TransactionTable = ({ rows, onSelect }: Props) => {
               <th className="px-3 py-3.5 font-medium">Jenis Transaksi</th>
               <th className="px-3 py-3.5 font-medium">Kategori</th>
               <th className="px-3 py-3.5 text-right font-medium">Nominal</th>
+              <th className="px-3 py-3.5 text-center font-medium">Aksi</th>
             </tr>
           </thead>
 
@@ -139,6 +155,21 @@ const TransactionTable = ({ rows, onSelect }: Props) => {
                   >
                     {isIncome ? '+' : '-'}
                     {formatRupiah(t.amount)}
+                  </td>
+
+                  <td className="px-3 py-2 text-center">
+                    <button
+                      type="button"
+                      aria-label={`Lihat detail transaksi ${note}`}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onSelect(t.id)
+                      }}
+                      onKeyDown={(e) => e.stopPropagation()}
+                      className={`${VIEW_BUTTON} mx-auto`}
+                    >
+                      <Eye size={18} aria-hidden="true" />
+                    </button>
                   </td>
                 </tr>
               )

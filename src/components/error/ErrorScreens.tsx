@@ -29,7 +29,7 @@ export const LoadFailedState = ({ onRetry = reload }: RetryProps) => (
     title="Gagal memuat data"
     description="Terjadi kesalahan saat mengambil data. Coba lagi sebentar lagi."
     primary={{ label: 'Coba Lagi', onClick: onRetry }}
-    secondary={{ label: 'Kembali ke Beranda', to: '/dashboard' }}
+    secondary={{ label: 'Kembali ke Dashboard', to: '/dashboard' }}
   />
 )
 
@@ -91,7 +91,7 @@ export const ForbiddenState = ({
     visual={<CodeIllustration code="403" />}
     title="Kamu tidak punya akses"
     description="Akunmu belum punya izin untuk membuka halaman ini."
-    primary={{ label: 'Kembali ke Beranda', to: '/dashboard' }}
+    primary={{ label: 'Kembali ke Dashboard', to: '/dashboard' }}
     secondary={
       onSwitchAccount
         ? { label: 'Ganti akun', onClick: onSwitchAccount }
