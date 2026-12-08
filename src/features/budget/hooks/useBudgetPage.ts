@@ -31,8 +31,12 @@ export const useBudgetPage = () => {
     setToastMessage(null)
   }, [])
 
-  const { leftover, closeLeftover, submitLeftover } =
-    useLeftoverPrompt(setToastMessage)
+  const {
+    leftover,
+    submitting: leftoverSubmitting,
+    closeLeftover,
+    submitLeftover,
+  } = useLeftoverPrompt(setToastMessage)
 
   const handleAddCategory = useCallback(
     async (input: AddCategoryInput): Promise<boolean> => {
@@ -76,6 +80,7 @@ export const useBudgetPage = () => {
     handleAddCategory,
     handleDeleteCategory,
     leftover,
+    leftoverSubmitting,
     closeLeftover,
     submitLeftover,
   }

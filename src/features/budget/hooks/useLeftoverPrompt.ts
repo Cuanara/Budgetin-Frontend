@@ -1,41 +1,86 @@
-import { useCallback, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useCallback, useEffect, useState } from 'react'
+import { ApiError } from '../../../services/apiClient'
+import { budgetService } from '../../../services/budget.service'
 import type {
   BudgetLeftover,
   LeftoverDestination,
+  RolloverTargetType,
 } from '../../../types/budget'
 
-const DESTINATION_LABEL: Record<LeftoverDestination, string> = {
-  'next-budget': 'budget bulan depan',
-  wishlist: 'tabungan Wishlist',
-  emergency: 'tabungan Dana Darurat',
+const TARGET_TYPE: Record<LeftoverDestination, RolloverTargetType> = {
+  'next-budget': 'next_month_budget',
+  wishlist: 'wishlist',
+  emergency: 'emergency_fund',
 }
 
-// TODO: ambil sisa budget bulan lalu dari API dan kirim pilihan alokasinya ke BE.
-// Sementara modal hanya tampil untuk pratinjau: buka /budget?preview=sisa
-const SAMPLE_LEFTOVER: BudgetLeftover = {
-  monthLabel: 'November',
-  leftover: 500_000,
-  totalBudget: 3_000_000,
-  spent: 2_500_000,
+const FALLBACK_LABEL: Record<LeftoverDestination, string> = {
+  'next-budget': 'Budget Bulan Depan',
+  wishlist: 'Tabungan Wishlist',
+  emergency: 'Tabungan Dana Darurat',
 }
 
 export const useLeftoverPrompt = (onDone: (message: string) => void) => {
-  const [searchParams] = useSearchParams()
-  const [closed, setClosed] = useState(false)
+  const [leftover, setLeftover] = useState<BudgetLeftover | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
-  const leftover: BudgetLeftover | null =
-    !closed && searchParams.get('preview') === 'sisa' ? SAMPLE_LEFTOVER : null
+  // Cek sisa budget bulan lalu saat halaman dibuka.
+  // Gagal = modal tidak tampil (fitur opsional, tidak perlu error di layar).
+  useEffect(() => {
+    const controller = new AbortController()
 
-  const closeLeftover = useCallback(() => setClosed(true), [])
+    const check = async () => {
+      try {
+        const res = await budgetService.checkRollover(controller.signal)
+        if (!res.needs_rollover) return
+
+        setLeftover({
+          sourceMonth: res.previous_month,
+          sourceYear: res.previous_year,
+          monthLabel: res.previous_month_name,
+          leftover: res.remaining_budget,
+          totalBudget: res.total_budget,
+          spent: res.total_spent,
+        })
+      } catch {
+        // abaikan
+      }
+    }
+
+    void check()
+
+    return () => controller.abort()
+  }, [])
+
+  const closeLeftover = useCallback(() => setLeftover(null), [])
 
   const submitLeftover = useCallback(
-    (destination: LeftoverDestination) => {
-      setClosed(true)
-      onDone(`Sisa budget dialokasikan ke ${DESTINATION_LABEL[destination]}`)
+    async (destination: LeftoverDestination) => {
+      if (!leftover || submitting) return
+
+      setSubmitting(true)
+      try {
+        const result = await budgetService.processRollover({
+          source_month: leftover.sourceMonth,
+          source_year: leftover.sourceYear,
+          target_type: TARGET_TYPE[destination],
+        })
+
+        setLeftover(null)
+        onDone(
+          `Sisa budget dialokasikan ke ${result.target_name ?? FALLBACK_LABEL[destination]}`,
+        )
+      } catch (err) {
+        onDone(
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal mengalokasikan sisa budget',
+        )
+      } finally {
+        setSubmitting(false)
+      }
     },
-    [onDone],
+    [leftover, submitting, onDone],
   )
 
-  return { leftover, closeLeftover, submitLeftover }
+  return { leftover, submitting, closeLeftover, submitLeftover }
 }

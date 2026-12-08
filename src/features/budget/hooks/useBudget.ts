@@ -137,12 +137,6 @@ export const useBudget = () => {
     [refresh],
   )
 
-  // Menghitung ulang nominal alokasi dari pemasukan.
-  const recalculate = useCallback(async () => {
-    await budgetService.processRollover(currentPeriod())
-    await refresh()
-  }, [currentPeriod, refresh])
-
   return {
     income: state.income,
     categories: state.categories,
@@ -151,6 +145,5 @@ export const useBudget = () => {
     refetch,
     addCategory,
     removeCategory,
-    recalculate,
   }
 }
