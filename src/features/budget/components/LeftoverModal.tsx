@@ -10,6 +10,7 @@ import { formatRupiah } from '../../../utils/format'
 
 interface Props {
   data: BudgetLeftover
+  submitting: boolean
   onSelect: (destination: LeftoverDestination) => void
   onClose: () => void
 }
@@ -19,14 +20,14 @@ const SAVINGS_OPTIONS: { value: LeftoverDestination; label: string }[] = [
   { value: 'emergency', label: 'Dana Darurat' },
 ]
 
-const LeftoverModal = ({ data, onSelect, onClose }: Props) => {
+const LeftoverModal = ({ data, submitting, onSelect, onClose }: Props) => {
   const titleId = useId()
   const [savingsOpen, setSavingsOpen] = useState(false)
 
   return (
     <Modal
       open
-      onClose={onClose}
+      onClose={submitting ? undefined : onClose}
       labelledBy={titleId}
       size="md"
       contentClassName="max-w-[420px] px-6 py-6"
@@ -67,14 +68,15 @@ const LeftoverModal = ({ data, onSelect, onClose }: Props) => {
       </dl>
 
       <p className="mt-4 text-center text-xs text-[#0B3B24]">
-        Pilih pengalokasian Dana
+        {submitting ? 'Memproses...' : 'Pilih pengalokasian Dana'}
       </p>
 
       <div className="mt-2 grid grid-cols-2 items-start gap-3">
         <button
           type="button"
+          disabled={submitting}
           onClick={() => onSelect('next-budget')}
-          className="h-10 cursor-pointer rounded-xl border border-gray-200 bg-white text-xs font-semibold text-[#0B3B24] transition hover:bg-gray-50"
+          className="h-10 cursor-pointer rounded-xl border border-gray-200 bg-white text-xs font-semibold text-[#0B3B24] transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Budget Bulan Depan
         </button>
@@ -82,14 +84,15 @@ const LeftoverModal = ({ data, onSelect, onClose }: Props) => {
         <div className="relative">
           <button
             type="button"
+            disabled={submitting}
             onClick={() => setSavingsOpen((v) => !v)}
             aria-expanded={savingsOpen}
-            className="h-10 w-full cursor-pointer rounded-xl border border-[#B7DCC4] bg-[#E8F5EC] text-xs font-semibold text-[#0B3B24] transition hover:bg-[#DCF3E5]"
+            className="h-10 w-full cursor-pointer rounded-xl border border-[#B7DCC4] bg-[#E8F5EC] text-xs font-semibold text-[#0B3B24] transition hover:bg-[#DCF3E5] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Tabungan
           </button>
 
-          {savingsOpen && (
+          {savingsOpen && !submitting && (
             <ul className="absolute left-0 right-0 top-12 z-10 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg">
               {SAVINGS_OPTIONS.map((option) => (
                 <li key={option.value}>

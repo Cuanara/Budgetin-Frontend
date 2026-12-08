@@ -26,6 +26,7 @@ const Budget = () => {
     handleAddCategory,
     handleDeleteCategory,
     leftover,
+    leftoverSubmitting,
     closeLeftover,
     submitLeftover,
   } = useBudgetPage()
@@ -101,6 +102,7 @@ const Budget = () => {
       {leftover && (
         <LeftoverModal
           data={leftover}
+          submitting={leftoverSubmitting}
           onSelect={submitLeftover}
           onClose={closeLeftover}
         />

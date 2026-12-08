@@ -1,5 +1,11 @@
 import { API_PATHS } from '../constants/api'
-import type { BudgetResponse, CreateAllocationPayload } from '../types/budget'
+import type {
+  BudgetResponse,
+  CreateAllocationPayload,
+  ProcessRolloverPayload,
+  ProcessRolloverResponse,
+  RolloverCheckResponse,
+} from '../types/budget'
 import { apiClient } from './apiClient'
 
 export const budgetService = {
@@ -21,12 +27,26 @@ export const budgetService = {
     })
   },
 
-  // Hitung ulang nominal tiap alokasi dari pemasukan saat ini.
-  // Response tidak dipakai; data dimuat ulang lewat getBudget.
-  async processRollover(payload: { month: number; year: number }): Promise<void> {
-    await apiClient<unknown>(API_PATHS.budgetRollover, {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    })
+  // Cek sisa budget bulan lalu. Tanpa parameter, BE memakai bulan sebelumnya.
+  async checkRollover(signal?: AbortSignal): Promise<RolloverCheckResponse> {
+    const res = await apiClient<RolloverCheckResponse>(
+      `${API_PATHS.budgetRollover}/check`,
+      { signal },
+    )
+    return res.data
+  },
+
+  // Alokasikan sisa budget ke budget bulan depan, tabungan, atau lewati.
+  async processRollover(
+    payload: ProcessRolloverPayload,
+  ): Promise<ProcessRolloverResponse> {
+    const res = await apiClient<ProcessRolloverResponse>(
+      API_PATHS.budgetRollover,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    )
+    return res.data
   },
 }

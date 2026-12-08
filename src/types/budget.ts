@@ -67,9 +67,12 @@ export interface CreateAllocationPayload {
   source_allocation_id?: string
 }
 
+// ===== Sisa budget & riwayat alokasi =====
 export type LeftoverDestination = 'next-budget' | 'wishlist' | 'emergency'
 
 export interface BudgetLeftover {
+  sourceMonth: number
+  sourceYear: number
   monthLabel: string // contoh: "November"
   leftover: number
   totalBudget: number
@@ -84,4 +87,46 @@ export interface BudgetHistoryItem {
   amount: number
   totalIncome: number
   spent: number
+}
+
+// ===== Rollover sisa budget (GET/POST /budgets/rollover) =====
+export type RolloverTargetType =
+  | 'next_month_budget'
+  | 'savings_goal'
+  | 'wishlist'
+  | 'emergency_fund'
+  | 'skip'
+
+export interface RolloverSavingsOption {
+  id: string
+  name: string
+  current_amount: number
+  target_amount: number
+}
+
+export interface RolloverCheckResponse {
+  needs_rollover: boolean
+  previous_month: number
+  previous_year: number
+  previous_month_name: string
+  total_budget: number
+  total_spent: number
+  remaining_budget: number
+  savings_options: RolloverSavingsOption[]
+}
+
+export interface ProcessRolloverPayload {
+  source_month?: number
+  source_year?: number
+  target_type: RolloverTargetType
+  savings_goal_id?: string
+  wishlist_id?: string
+}
+
+export interface ProcessRolloverResponse {
+  source_month: number
+  source_year: number
+  target_type: string
+  allocated_amount: number
+  target_name: string | null
 }
