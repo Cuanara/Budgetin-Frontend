@@ -119,7 +119,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className={menuItemClass(isHomeActive)}
             >
               <HomeIcon className="w-5 h-5" />
-              <span>Beranda</span>
+              <span>Dashboard</span>
             </Link>
 
             <Link

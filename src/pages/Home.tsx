@@ -25,7 +25,7 @@ const Home = () => {
   return (
     <div className="flex w-full min-w-0 flex-col gap-4 sm:gap-6">
       <PageHeader
-        title="Beranda"
+        title="Dashboard"
         action={
           <button
             type="button"
