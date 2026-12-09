@@ -10,6 +10,7 @@ export const API_PATHS = {
   budgets: '/budgets',
   budgetAllocations: '/budgets/allocations',
   budgetRollover: '/budgets/rollover',
+  budgetRolloverHistory: '/budgets/rollover/history',
   transactions: '/transactions',
   savingsGoals: '/savings-goals',
   notifications: '/notifications',

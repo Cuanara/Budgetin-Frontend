@@ -130,3 +130,15 @@ export interface ProcessRolloverResponse {
   allocated_amount: number
   target_name: string | null
 }
+
+// ===== Riwayat rollover (GET /budgets/rollover/history) =====
+export interface RolloverHistoryResponseItem {
+  id: string
+  month: number
+  year: number
+  month_name: string
+  total_budget: number
+  rollover_amount: number
+  rollover_target: string | null
+  rollover_processed_at: string | null
+}
