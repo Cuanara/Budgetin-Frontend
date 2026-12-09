@@ -18,13 +18,13 @@ export default function ResetPasswordForm() {
     confirmPasswordError,
   } = useResetPasswordForm()
 
-    // Dibuka tanpa token/email dari tautan email
-    if (!hasValidLink && !isDone) return <Navigate to="/forgot-password" replace />
+  // Dibuka tanpa token/email dari tautan email
+  if (!hasValidLink && !isDone) return <Navigate to="/forgot-password" replace />
 
   if (isDone) {
     return (
       <div className="mx-auto w-full max-w-sm text-center">
-        <div className="mx-auto grid size-14 place-items-center rounded-full bg-primary text-white">
+        <div className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-500 text-white">
           <Check className="size-6" />
         </div>
         <h2 className="mt-4 text-2xl font-extrabold">Password diperbarui</h2>
