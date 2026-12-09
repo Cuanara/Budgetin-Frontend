@@ -5,6 +5,7 @@ import type {
   ProcessRolloverPayload,
   ProcessRolloverResponse,
   RolloverCheckResponse,
+  RolloverHistoryResponseItem,
 } from '../types/budget'
 import { apiClient } from './apiClient'
 
@@ -46,6 +47,17 @@ export const budgetService = {
         method: 'POST',
         body: JSON.stringify(payload),
       },
+    )
+    return res.data
+  },
+
+  // Riwayat alokasi sisa budget yang sudah diproses.
+  async getRolloverHistory(
+    signal?: AbortSignal,
+  ): Promise<RolloverHistoryResponseItem[]> {
+    const res = await apiClient<RolloverHistoryResponseItem[]>(
+      API_PATHS.budgetRolloverHistory,
+      { signal },
     )
     return res.data
   },
