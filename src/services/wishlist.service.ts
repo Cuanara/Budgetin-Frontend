@@ -21,10 +21,14 @@ interface ApiWishlist {
   updated_at: string | null
 }
 
-// daftar wishlist dibungkus { data: [...], total_wishlist_savings }
-type ApiWishlistList = ApiWishlist[] | { data: ApiWishlist[] }
+// daftar wishlist dibungkus { items: [...], total_wishlist_savings }
+type ApiWishlistList =
+  | ApiWishlist[]
+  | { items: ApiWishlist[] }
+  | { data: ApiWishlist[] }
 
-const toList = (data: ApiWishlistList) => (Array.isArray(data) ? data : data.data)
+const toList = (data: ApiWishlistList): ApiWishlist[] =>
+  Array.isArray(data) ? data : 'items' in data ? data.items : data.data
 
 export const toWishlistItem = (w: ApiWishlist): WishlistItem => {
   const delayDays = Number(w.delay_days) || 0
