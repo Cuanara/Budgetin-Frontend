@@ -12,7 +12,7 @@ const WishlistDetailSummary = ({ item }: Props) => {
 
   return (
     <section className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-      <h2 className="truncate text-lg font-bold text-[#0B3B24]">
+      <h2 className="break-words text-lg font-bold leading-snug [overflow-wrap:anywhere] sm:text-xl text-[#0B3B24]">
         {item.name}
       </h2>
       {item.createdAt && (
