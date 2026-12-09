@@ -72,6 +72,7 @@ export const WishlistService = {
       body: JSON.stringify({
         item_name: values.name,
         price: values.price,
+        category: values.category,
         delay_days: values.delayDays,
         ...(values.link ? { purchase_url: values.link } : {}),
       }),
