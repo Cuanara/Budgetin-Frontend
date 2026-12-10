@@ -2,10 +2,12 @@ import { Eye } from 'lucide-react'
 import type { Transaction } from '../../../types/transaction'
 import { formatRupiah } from '../../../utils/format'
 import { formatTxDate } from '../format'
+import TransactionEmptyState from './TransactionEmptyState'
 
 interface Props {
   rows: Transaction[]
   onSelect: (id: string) => void
+  filtered?: boolean
 }
 
 const amountColor = (isIncome: boolean) =>
@@ -17,17 +19,18 @@ const typeLabel = (isIncome: boolean) =>
 const VIEW_BUTTON =
   'grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-[#26382D] transition hover:bg-[#EDF3EE] focus-visible:bg-[#EDF3EE] focus-visible:outline-2 focus-visible:outline-[#0B3B24]'
 
-const TransactionTable = ({ rows, onSelect }: Props) => {
+const TransactionTable = ({ rows, onSelect, filtered = false }: Props) => {
   if (rows.length === 0) {
-    return (
-      <div className="py-12 text-center">
-        <p className="text-sm font-medium text-gray-600">
-          Transaksi tidak ditemukan.
-        </p>
-        <p className="mt-1 text-xs text-gray-400">
-          Coba gunakan kata kunci atau filter lainnya.
-        </p>
-      </div>
+    return filtered ? (
+      <TransactionEmptyState
+        title="Transaksi tidak ditemukan"
+        description="Coba gunakan kata kunci atau filter lainnya."
+      />
+    ) : (
+      <TransactionEmptyState
+        title="Belum ada transaksi"
+        description="Transaksi yang kamu catat akan muncul di sini."
+      />
     )
   }
 

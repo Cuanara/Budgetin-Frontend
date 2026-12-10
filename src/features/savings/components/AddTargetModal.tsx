@@ -8,7 +8,7 @@ interface Props {
 }
 
 const fieldClass =
-  'w-full rounded-xl bg-[#F3F8F4] px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-[#0B3B24]'
+  'w-full rounded-xl bg-[#F3F8F4] px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-[#0B3B24] disabled:cursor-not-allowed disabled:opacity-60'
 
 const AddTargetModal = ({ open, onClose }: Props) => {
   const form = useAddTargetForm(onClose)
@@ -21,13 +21,14 @@ const AddTargetModal = ({ open, onClose }: Props) => {
           type="button"
           aria-label="Tutup"
           onClick={form.close}
-          className="grid size-9 cursor-pointer place-items-center rounded-full bg-[#F3F8F4]"
+          disabled={form.submitting}
+          className="grid size-9 cursor-pointer place-items-center rounded-full bg-[#F3F8F4] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <X size={16} />
         </button>
       </div>
 
-      <form onSubmit={form.submit}>
+      <form onSubmit={form.submit} aria-busy={form.submitting}>
         <label htmlFor="target-name" className="mb-1.5 block text-xs text-gray-600">
           Nama Target
         </label>
@@ -36,6 +37,7 @@ const AddTargetModal = ({ open, onClose }: Props) => {
           autoFocus
           value={form.name}
           onChange={(e) => form.setName(e.target.value)}
+          disabled={form.submitting}
           placeholder="Dufan"
           className={`${fieldClass} mb-4`}
         />
@@ -48,6 +50,7 @@ const AddTargetModal = ({ open, onClose }: Props) => {
           inputMode="numeric"
           value={form.targetText}
           onChange={(e) => form.setTarget(e.target.value)}
+          disabled={form.submitting}
           placeholder="5.000.000"
           className={fieldClass}
         />
@@ -58,15 +61,27 @@ const AddTargetModal = ({ open, onClose }: Props) => {
           <button
             type="button"
             onClick={form.close}
-            className="cursor-pointer rounded-xl border border-gray-200 py-3 text-sm font-medium"
+            disabled={form.submitting}
+            className="cursor-pointer rounded-xl border border-gray-200 py-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
           >
             Batal
           </button>
           <button
             type="submit"
-            className="cursor-pointer rounded-xl bg-[#0B3B24] py-3 text-sm font-medium text-white"
+            disabled={form.submitting}
+            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0B3B24] py-3 text-sm font-medium text-white transition hover:bg-[#0F4A2E] disabled:cursor-not-allowed disabled:bg-[#0B3B24]/60"
           >
-            Setor sekarang
+            {form.submitting ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="size-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+                />
+                Menyimpan...
+              </>
+            ) : (
+              'Tambah Target'
+            )}
           </button>
         </div>
       </form>
