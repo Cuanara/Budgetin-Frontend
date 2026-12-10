@@ -1,6 +1,8 @@
-import { Search, SlidersHorizontal } from 'lucide-react'
+import { FileSpreadsheet, Search, SlidersHorizontal } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
 import { TransactionRowsSkeleton } from '../components/skeleton/PageSkeletons'
+import { useReportDownload } from '../features/reports/hooks/useReportDownload'
+import { resolveReportPeriod } from '../features/reports/period'
 import TransactionDetailDrawer from '../features/transactions/components/TransactionDetailDrawer'
 import TransactionFilterModal from '../features/transactions/components/TransactionFilterModal'
 import TransactionTable from '../features/transactions/components/TransactionTable'
@@ -8,6 +10,7 @@ import {
   useTransactionHistory,
   type TransactionTab,
 } from '../features/transactions/hooks/useTransactionHistory'
+import { useBudgetStore } from '../stores/useBudgetStore'
 
 const TABS: { value: TransactionTab; label: string }[] = [
   { value: 'all', label: 'Semua' },
@@ -17,6 +20,25 @@ const TABS: { value: TransactionTab; label: string }[] = [
 
 const Transactions = () => {
   const history = useTransactionHistory()
+  const showToast = useBudgetStore((s) => s.showToast)
+  const { downloadExcel, downloading, error } = useReportDownload()
+
+  const handleDownload = async () => {
+    const period = resolveReportPeriod(history.filterFrom, history.filterTo)
+    const ok = await downloadExcel(period)
+    if (ok) showToast('Riwayat transaksi berhasil diunduh')
+  }
+
+  // Jumlah transaksi: di HP tampil di baris judul, di layar lebar di baris tab
+  const countBadge = (
+    <span
+      aria-live="polite"
+      className="block max-w-full truncate rounded-full bg-[#E8F4EC] px-3 py-1.5 text-xs font-medium text-[#286344]"
+    >
+      {history.rows.length} transaksi
+      {history.activeCategory && ` · ${history.activeCategory}`}
+    </span>
+  )
 
   return (
     <div className="w-full min-w-0 space-y-4 sm:space-y-5">
@@ -56,22 +78,47 @@ const Transactions = () => {
 
       {/* Daftar Transaksi */}
       <section className="w-full min-w-0 overflow-hidden rounded-3xl bg-white p-4 shadow-sm sm:p-5">
-        {/* Jumlah transaksi (judul kartu hanya tampil di layar lebar) */}
+        {/* Judul kartu (hanya layar lebar) dan tombol unduh */}
         <div className="flex min-w-0 items-center justify-between gap-2">
           <h2 className="hidden text-base font-semibold text-[#173D2B] sm:block">
             Riwayat transaksi
           </h2>
-          <span
-            aria-live="polite"
-            className="max-w-full truncate rounded-full bg-[#E8F4EC] px-3 py-1.5 text-xs font-medium text-[#286344]"
-          >
-            {history.rows.length} transaksi
-            {history.activeCategory && ` · ${history.activeCategory}`}
-          </span>
+
+          <div className="ml-auto flex min-w-0 items-center gap-2">
+            <div className="min-w-0 sm:hidden">{countBadge}</div>
+
+            <button
+              type="button"
+              onClick={handleDownload}
+              disabled={downloading}
+              aria-label="Unduh riwayat transaksi"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-[#E8F4EC] px-4 py-2 text-xs font-medium text-[#286344] transition hover:bg-[#DCEEE2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B3B24] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <FileSpreadsheet size={14} />
+              <span>
+                {downloading ? (
+                  'Mengunduh...'
+                ) : (
+                  <>
+                    Unduh<span className="hidden sm:inline"> Riwayat Transaksi</span>
+                  </>
+                )}
+              </span>
+            </button>
+          </div>
         </div>
 
-        {/* Tab Transaksi: penuh di HP, ringkas rata kiri di layar lebar */}
-        <div className="mt-4">
+        {error && (
+          <p
+            role="alert"
+            className="mt-3 rounded-xl bg-red-50 px-4 py-3 text-xs text-red-600"
+          >
+            {error}
+          </p>
+        )}
+
+        {/* Tab Transaksi dan jumlah transaksi */}
+        <div className="mt-4 flex items-center justify-between gap-3">
           <div className="flex w-full rounded-full bg-[#F0F6F1] p-1 sm:inline-flex sm:w-auto">
             {TABS.map((tab) => (
               <button
@@ -89,15 +136,22 @@ const Transactions = () => {
               </button>
             ))}
           </div>
+
+          <div className="hidden min-w-0 sm:block">{countBadge}</div>
         </div>
 
         {/* List Transaksi */}
-          {history.loading ? (
+        {history.loading ? (
           <TransactionRowsSkeleton />
         ) : (
           <TransactionTable
             rows={history.rows}
             onSelect={history.selectTransaction}
+            filtered={
+              history.query.trim() !== '' ||
+              history.tab !== 'all' ||
+              history.hasActiveFilter
+            }
           />
         )}
       </section>

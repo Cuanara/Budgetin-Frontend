@@ -69,3 +69,58 @@ export async function apiClient<T>(path: string, init: RequestInit = {}): Promis
 
   return body as ApiResponse<T>
 }
+
+export type DownloadedFile = { blob: Blob; filename: string | null }
+
+const parseFilename = (header: string | null): string | null => {
+  if (!header) return null
+
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(header)
+  if (encoded) {
+    try {
+      return decodeURIComponent(encoded[1])
+    } catch {
+      // lanjut ke format biasa
+    }
+  }
+
+  const plain = /filename="?([^";]+)"?/i.exec(header)
+  return plain ? plain[1] : null
+}
+
+// Unduh file (Excel, PDF) dengan token yang sama seperti apiClient.
+// Accept diawali application/json supaya error validasi dari Laravel tetap berbentuk JSON.
+export async function apiDownload(
+  path: string,
+  init: RequestInit = {},
+): Promise<DownloadedFile> {
+  const request = (token: string | null) =>
+    fetch(`${BASE_URL}${path}`, {
+      ...init,
+      headers: {
+        Accept: 'application/json, application/octet-stream;q=0.9, */*;q=0.8',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...init.headers,
+      },
+    })
+
+  let res = await request(useAuthStore.getState().token)
+
+  if (res.status === 401 && useAuthStore.getState().token) {
+    refreshing ??= refreshToken().finally(() => {
+      refreshing = null
+    })
+    const newToken = await refreshing
+    if (newToken) res = await request(newToken)
+  }
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => null)
+    throw new ApiError(res.status, body?.message ?? 'Gagal mengunduh file', body?.errors)
+  }
+
+  return {
+    blob: await res.blob(),
+    filename: parseFilename(res.headers.get('Content-Disposition')),
+  }
+}
