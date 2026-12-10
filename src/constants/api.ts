@@ -12,6 +12,8 @@ export const API_PATHS = {
   budgetRollover: '/budgets/rollover',
   budgetRolloverHistory: '/budgets/rollover/history',
   transactions: '/transactions',
+  financialReports: '/financial-reports',
+  financialReportsExport: '/financial-reports/export',
   savingsGoals: '/savings-goals',
   notifications: '/notifications',
   notificationsUnreadCount: '/notifications/unread-count',
