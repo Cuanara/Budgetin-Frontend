@@ -7,6 +7,8 @@ export const API_PATHS = {
   refresh: '/refresh',
   logout: '/logout',
   me: '/me',
+  changePassword: '/change-password',
+  users: '/users',
   budgets: '/budgets',
   budgetAllocations: '/budgets/allocations',
   budgetRollover: '/budgets/rollover',
