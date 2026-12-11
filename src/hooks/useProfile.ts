@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from 'react'
 import { getMe } from '../services/authService'
+import { updateName } from '../services/profileService'
 import { useAuthStore } from '../stores/authStore'
 import { useProfilePhotoStore } from '../stores/profilePhotoStore'
 import { useBudgetStore } from '../stores/useBudgetStore'
@@ -37,10 +38,19 @@ export const useProfile = () => {
     [toggleNotification],
   )
 
-  // TODO: kirim ke BE; sementara hanya mengubah data di store
   const handleNameChange = useCallback(
-    (name: string) => {
-      if (user) setUser({ ...user, name })
+    async (name: string): Promise<boolean> => {
+      if (!user?.id) return false
+      try {
+        setUser(await updateName(user.id, name))
+        useBudgetStore.getState().showToast('Nama berhasil diperbarui')
+        return true
+      } catch (e) {
+        useBudgetStore
+          .getState()
+          .showToast(e instanceof Error ? e.message : 'Gagal memperbarui nama')
+        return false
+      }
     },
     [user, setUser],
   )
