@@ -17,6 +17,7 @@ import WishlistArchive from '../pages/WishlistArchive'
 import Budget from '../pages/Budget'
 import BudgetHistory from '../pages/BudgetHistory'
 import Profile from '../pages/Profile'
+import ChangePassword from '../pages/ChangePassword'
 import ForgotPassword from '../pages/ForgotPassword'
 import ResetPassword from '../pages/ResetPassword'
 import Transactions from '../pages/Transactions'
@@ -48,6 +49,7 @@ export const router = createBrowserRouter([
           { path: '/wishlist/:id', element: <WishlistDetail /> },
           { path: '/wishlist/archive', element: <WishlistArchive /> },
           { path: '/profile', element: <Profile /> },
+                    { path: '/profile/password', element: <ChangePassword /> },
           { path: '/notifikasi', element: <Notifications /> },
           { path: '/transactions', element: <Transactions /> },
         ],

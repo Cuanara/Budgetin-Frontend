@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { X } from 'lucide-react'
@@ -62,6 +61,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
     onClose()
     onOpenLogoutModal()
   }
+
+  const displayName = profile?.name || 'Pengguna'
+  const displayEmail = profile?.email || ''
 
   return (
     <>
@@ -217,12 +219,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
 
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-[#26382D]">
-                {profile?.name || 'Pengguna'}
+              <p
+                className="truncate text-sm font-semibold text-[#26382D]"
+                title={displayName}
+              >
+                {displayName}
               </p>
 
-              <p className="truncate text-xs text-[#829087]">
-                {profile?.email || ''}
+              <p
+                className="truncate text-xs text-[#829087]"
+                title={displayEmail}
+              >
+                {displayEmail}
               </p>
             </div>
           </button>

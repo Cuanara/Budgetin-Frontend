@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
-import { ChangePasswordModal } from './ChangePasswordModal'
+import { useNavigate } from 'react-router-dom'
 
 interface ProfileFormProps {
   email: string
@@ -10,7 +10,7 @@ const fieldClass =
   'w-full rounded-xl bg-[#F3F8F4] px-4 py-3 text-xs text-gray-900 outline-none'
 
 export const ProfileForm = ({ email }: ProfileFormProps) => {
-  const [isModalOpen, setIsModalOpen] = useState(false)
+  const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
 
   return (
@@ -52,14 +52,12 @@ export const ProfileForm = ({ email }: ProfileFormProps) => {
       <div className="mt-4 flex justify-end">
         <button
           type="button"
-          onClick={() => setIsModalOpen(true)}
+          onClick={() => navigate('/profile/password')}
           className="cursor-pointer rounded-full bg-white px-5 py-2.5 text-xs font-medium text-gray-900 shadow-md ring-1 ring-gray-100 transition-colors hover:bg-gray-50"
         >
           Ubah Password
         </button>
       </div>
-
-      {isModalOpen && <ChangePasswordModal onClose={() => setIsModalOpen(false)} />}
     </section>
   )
 }
