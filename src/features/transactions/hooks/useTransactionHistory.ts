@@ -84,6 +84,7 @@ export const useTransactionHistory = () => {
   return {
     rows,
     loading,
+    hasTransactions: transactions.length > 0,
     query,
     setQuery,
     tab,
