@@ -10,6 +10,7 @@ import NotFound from '../pages/NotFound'
 import Notifications from '../pages/Notifications'
 import Register from '../pages/Register'
 import VerifyOtp from '../pages/VerifyOtp'
+import VerifySuccess from '../pages/VerifySuccess'
 import Savings from '../pages/Savings'
 import Wishlist from '../pages/Wishlist'
 import WishlistDetail from '../pages/WishlistDetail'
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
       { path: '/login', element: <Login /> },
       { path: '/register', element: <Register /> },
       { path: '/verifikasi-otp', element: <VerifyOtp /> },
+      { path: '/verifikasi-berhasil', element: <VerifySuccess /> },
       { path: '/forgot-password', element: <ForgotPassword /> },
       { path: '/reset-password', element: <ResetPassword /> },
     ],
