@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import type { ReactNode } from 'react'
 import AuthHero from '../features/auth/components/AuthHero'
+import { AUTH_GLOW_LEFT, AUTH_GLOW_RIGHT } from '../features/auth/glow'
 
 interface Props {
   children: ReactNode
@@ -13,10 +14,8 @@ export default function AuthLayout({ children, reverse = false }: Props) {
       <AuthHero className={clsx('hidden lg:flex', reverse && 'lg:order-2')} />
       <main
         className={clsx(
-          'flex flex-col items-center justify-center px-6 py-8 sm:px-10 lg:overflow-y-auto',
-          reverse
-            ? 'bg-linear-to-bl from-white via-white to-surface lg:order-1'
-            : 'bg-linear-to-br from-white via-white to-surface',
+          'flex flex-col items-center justify-center bg-white px-6 py-8 sm:px-10 lg:overflow-y-auto',
+          reverse ? `${AUTH_GLOW_LEFT} lg:order-1` : AUTH_GLOW_RIGHT,
         )}
       >
         <div className="w-full max-w-sm">

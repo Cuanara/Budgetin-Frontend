@@ -35,7 +35,7 @@ export function useOtpForm() {
     setIsSubmitting(true)
     try {
       await verifyOtp(email, code)
-      navigate('/login', { replace: true })
+      navigate('/verifikasi-berhasil', { replace: true, state: { verified: true } })
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message)
