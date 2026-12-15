@@ -1,3 +1,4 @@
+import clsx from 'clsx'
 import { User as UserIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -47,15 +48,22 @@ const PageHeader = ({ title, action }: Props) => {
         </div>
       </div>
 
-      <div className="flex items-start justify-between gap-3">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <p className="text-xs text-gray-500">{formatToday()}</p>
-          <h1 className="flex items-center gap-2.5 text-3xl font-semibold text-[#0B3B24]">
-            {Icon && <Icon size={28} aria-hidden="true" className="shrink-0" />}
-            {title}
+          <h1 className="flex items-center gap-2 text-2xl font-semibold text-[#0B3B24] sm:gap-2.5 sm:text-3xl">
+            {Icon && (
+              <Icon aria-hidden="true" className="size-6 shrink-0 sm:size-7" />
+            )}
+            <span className="truncate">{title}</span>
           </h1>
         </div>
-        <div className="flex shrink-0 items-center gap-3">
+        <div
+          className={clsx(
+            'flex items-center gap-3',
+            action ? 'w-full sm:w-auto' : 'shrink-0',
+          )}
+        >
           {action}
           {/* Desktop saja: bell tetap di kanan seperti sebelumnya */}
           <div className="hidden md:block">
