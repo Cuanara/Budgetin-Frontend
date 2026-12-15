@@ -1,8 +1,12 @@
 import { MailCheck } from 'lucide-react'
-import { Link, Navigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import Button from '../../../components/ui/Button'
 import { useOtpForm } from '../hooks/useOtpForm'
 import OtpInput from './OtpInput'
+
+// Prototype menulis 5 menit, tetapi email OTP dari BE saat ini menyebut 10 menit.
+// Samakan angka ini dengan BE.
+const OTP_VALID_MINUTES = 10
 
 export default function OtpForm() {
   const {
@@ -30,8 +34,8 @@ export default function OtpForm() {
 
       <h2 className="mt-4 text-center text-2xl font-extrabold text-primary">Cek email kamu</h2>
       <p className="mt-2 text-center text-xs leading-relaxed text-muted">
-        Kami udah kirim kode 6 digit ke{' '}
-        <strong className="text-gray-900">{email}</strong>. Masukin di bawah buat lanjut.
+        Kami kirim kode 6 digit ke{' '}
+        <strong className="text-gray-900">{email}</strong>. Masukkan kodenya di bawah untuk lanjut.
       </p>
 
       <div className="mt-6">
@@ -52,7 +56,7 @@ export default function OtpForm() {
 
       <div className="mt-5 text-center text-xs text-muted">
         <p>
-          Belum dapet kode?{' '}
+          Belum dapat kode?{' '}
           {canResend ? (
             <span className="font-medium text-gray-900">Kirim ulang sekarang</span>
           ) : (
@@ -72,12 +76,10 @@ export default function OtpForm() {
         </button>
       </div>
 
-      <div className="mt-8 border-t border-line pt-4 text-center text-[11px] leading-relaxed text-muted max-sm:mt-auto">
-        <p>Periksa folder Spam atau Promosi kalau belum masuk.</p>
-        <Link to="/register" className="mt-3 inline-block text-xs font-semibold text-primary hover:underline">
-          Ganti email
-        </Link>
-      </div>
+      <p className="mt-8 border-t border-line pt-4 text-center text-[11px] leading-relaxed text-muted max-sm:mt-auto">
+        Kode berlaku {OTP_VALID_MINUTES} menit. Jangan bagikan kode ini ke siapa pun,
+        termasuk ke tim Budgetin.
+      </p>
     </div>
   )
 }
