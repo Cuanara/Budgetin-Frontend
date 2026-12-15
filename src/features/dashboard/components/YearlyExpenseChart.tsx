@@ -1,6 +1,6 @@
 import clsx from 'clsx'
-import { CalendarDays, ChevronDown } from 'lucide-react'
 import { useState } from 'react'
+import YearSelect from '../../../components/ui/YearSelect'
 import type {
   MonthlyExpense,
   YearlyExpenseReport,
@@ -35,6 +35,8 @@ const YearlyExpenseChart = ({ reports }: Props) => {
     reports.find((r) => r.year === (selectedYear ?? currentYear)) ?? reports[0]
   if (!report) return null
 
+  const years = reports.map((r) => r.year)
+
   const total = report.months.reduce((sum, m) => sum + m.amount, 0)
   const budgetPercent =
     report.budgetLimit > 0 ? Math.round((total / report.budgetLimit) * 100) : 0
@@ -53,53 +55,31 @@ const YearlyExpenseChart = ({ reports }: Props) => {
   return (
     <section className="flex h-full flex-col justify-between rounded-3xl bg-white p-4 shadow-sm sm:p-6">
       <div>
-        {/* Header Kartu: Label & Persentase di atas, Kalender di bawahnya sebelah kanan */}
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-xs font-medium text-gray-600 pt-1.5">
             Pengeluaran Tahunan
           </h2>
 
-          <div className="flex flex-col items-end gap-2">
-            {/* Badge Persentase sejajar dengan tulisan Pengeluaran Tahunan */}
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <YearSelect
+              value={report.year}
+              years={years}
+              onChange={(year) => {
+                setSelectedYear(year)
+                setActiveMonth(null)
+              }}
+            />
+
+            <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-medium text-emerald-700">
               {budgetPercent}% dari budget tahunan
             </span>
-
-            {/* Tombol Kalender / Pilih Tahun di bawah persentase */}
-            <label className="relative inline-flex items-center">
-              <span className="sr-only">Pilih tahun</span>
-              <select
-                value={report.year}
-                onChange={(e) => {
-                  setSelectedYear(Number(e.target.value))
-                  setActiveMonth(null)
-                }}
-                className="h-8 appearance-none rounded-full bg-emerald-50/80 pl-8 pr-8 text-xs font-semibold text-emerald-800 outline-none transition hover:bg-emerald-100 focus:ring-2 focus:ring-emerald-500"
-              >
-                {reports.map((r) => (
-                  <option key={r.year} value={r.year}>
-                    {r.year}
-                  </option>
-                ))}
-              </select>
-              <CalendarDays
-                className="pointer-events-none absolute left-3 size-3.5 text-emerald-700"
-                aria-hidden="true"
-              />
-              <ChevronDown
-                className="pointer-events-none absolute right-2.5 size-3.5 text-emerald-700"
-                aria-hidden="true"
-              />
-            </label>
           </div>
         </div>
 
-        {/* Total Pengeluaran */}
         <p className="mt-2 text-2xl font-semibold tracking-tight text-[#0B3B24] sm:text-3xl">
           {formatRupiah(total)}
         </p>
 
-        {/* Rincian Bulan Aktif khusus tampilan Mobile */}
         {highlighted && (
           <div className="mt-5 rounded-2xl bg-gray-50/70 p-3.5 md:hidden">
             <div className="flex items-center justify-between gap-2 text-xs">
@@ -154,7 +134,6 @@ const YearlyExpenseChart = ({ reports }: Props) => {
         )}
       </div>
 
-      {/* Area Grafik */}
       <div className="mt-6 sm:mt-8">
         <div className="relative h-44 pl-8 sm:h-52 sm:pl-10">
           {Y_TICKS.map((tick) => (
@@ -202,7 +181,6 @@ const YearlyExpenseChart = ({ reports }: Props) => {
               </button>
             ))}
 
-            {/* Tooltip Melayang (Hanya untuk Tablet/Desktop) */}
             {shown && (
               <div
                 role="tooltip"
@@ -266,7 +244,6 @@ const YearlyExpenseChart = ({ reports }: Props) => {
           </div>
         </div>
 
-        {/* Label Bulan */}
         <div className="mt-2 flex gap-1 pl-8 sm:gap-3 sm:pl-10">
           {MONTH_SHORT.map((label, i) => (
             <span
