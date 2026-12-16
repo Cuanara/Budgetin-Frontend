@@ -6,23 +6,16 @@ import { SAVINGS_ICONS } from '../savingsIcons'
 
 interface Props {
   goal: SavingsGoal
-  onDeposit: (goalId: string) => void
 }
 
-const SavingsGoalRow = ({ goal, onDeposit }: Props) => {
+const SavingsGoalRow = ({ goal }: Props) => {
   const percent = getGoalPercent(goal)
   const reached = isGoalReached(goal)
   const hasTarget = goal.target > 0
 
   return (
     <li className="border-b border-gray-100 last:border-b-0">
-      <button
-        type="button"
-        disabled={reached}
-        title={reached ? undefined : 'Klik untuk setor'}
-        onClick={() => onDeposit(goal.id)}
-        className="grid w-full cursor-pointer grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_6rem] items-center gap-4 rounded-xl py-4 text-left enabled:hover:bg-gray-50 disabled:cursor-default"
-      >
+      <div className="grid w-full grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_6rem] items-center gap-4 py-4 text-left">
         <span className="flex min-w-0 items-center gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-[#0B3B24]">
             {SAVINGS_ICONS[goal.icon]}
@@ -57,7 +50,7 @@ const SavingsGoalRow = ({ goal, onDeposit }: Props) => {
             </span>
           </>
         )}
-      </button>
+      </div>
     </li>
   )
 }

@@ -8,7 +8,6 @@ export const useSavings = () => {
   const allGoals = useSavingsStore((s) => s.goals)
   const deposits = useSavingsStore((s) => s.deposits)
   const monthlyGain = useSavingsStore((s) => s.monthlyGain)
-  const openDeposit = useSavingsStore((s) => s.openDeposit)
   const fetchGoals = useSavingsStore((s) => s.fetchGoals)
 
   const wishlistItems = useWishlistStore((s) => s.allItems)
@@ -23,7 +22,7 @@ export const useSavings = () => {
     void ensureWishlistLoaded()
   }, [fetchGoals, fetchBalance, ensureWishlistLoaded])
 
-  // target milik wishlist hanya bisa disetor dari menu Wishlist
+  // target milik wishlist tidak ditampilkan di daftar ini
   const goals = useMemo(() => {
     const wishlistGoalIds = new Set(
       wishlistItems
@@ -51,6 +50,5 @@ export const useSavings = () => {
     reachedCount,
     reachedPercent,
     activeCount: goals.length - reachedCount,
-    openDeposit,
   }
 }
