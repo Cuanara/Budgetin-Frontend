@@ -5,11 +5,10 @@ import SavingsGoalRow from './SavingsGoalRow'
 interface Props {
   goals: SavingsGoal[]
   activeCount: number
-  onDeposit: (goalId: string) => void
   onOpenWishlist: () => void
 }
 
-const SavingsGoalList = ({ goals, activeCount, onDeposit, onOpenWishlist }: Props) => {
+const SavingsGoalList = ({ goals, activeCount, onOpenWishlist }: Props) => {
   const [first, ...rest] = goals
 
   return (
@@ -20,7 +19,7 @@ const SavingsGoalList = ({ goals, activeCount, onDeposit, onOpenWishlist }: Prop
       </div>
 
       <ul className="mt-2">
-        {first && <SavingsGoalRow goal={first} onDeposit={onDeposit} />}
+        {first && <SavingsGoalRow goal={first} />}
         <li className="border-b border-gray-100 last:border-b-0">
           <button
             type="button"
@@ -35,7 +34,7 @@ const SavingsGoalList = ({ goals, activeCount, onDeposit, onOpenWishlist }: Prop
           </button>
         </li>
         {rest.map((goal) => (
-          <SavingsGoalRow key={goal.id} goal={goal} onDeposit={onDeposit} />
+          <SavingsGoalRow key={goal.id} goal={goal} />
         ))}
       </ul>
     </section>

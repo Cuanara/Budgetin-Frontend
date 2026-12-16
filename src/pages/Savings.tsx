@@ -1,7 +1,6 @@
 import PageHeader from '../components/layout/PageHeader'
 import { SavingsSkeleton } from '../components/skeleton/PageSkeletons'
 import AddTargetModal from '../features/savings/components/AddTargetModal'
-import SavingsDepositModal from '../features/savings/components/SavingsDepositModal'
 import SavingsDepositSuccessModal from '../features/savings/components/SavingsDepositSuccessModal'
 import SavingsGoalList from '../features/savings/components/SavingsGoalList'
 import SavingsRecentDeposits from '../features/savings/components/SavingsRecentDeposits'
@@ -21,7 +20,6 @@ const Savings = () => {
     reachedCount,
     reachedPercent,
     activeCount,
-    openDeposit,
   } = useSavings()
   const { modal, wishlistItems, openAddTarget, openWishlist, closeModal } =
     useSavingsModals()
@@ -48,7 +46,6 @@ const Savings = () => {
             <SavingsGoalList
               goals={goals}
               activeCount={activeCount}
-              onDeposit={openDeposit}
               onOpenWishlist={openWishlist}
             />
             <SavingsRecentDeposits deposits={deposits} onAddTarget={openAddTarget} />
@@ -56,7 +53,6 @@ const Savings = () => {
         </>
       )}
 
-      <SavingsDepositModal />
       <SavingsDepositSuccessModal />
       <AddTargetModal open={modal === 'add'} onClose={closeModal} />
       <SavingsWishlistModal
