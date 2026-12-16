@@ -23,6 +23,7 @@ import ChangePassword from '../pages/ChangePassword'
 import ForgotPassword from '../pages/ForgotPassword'
 import ResetPassword from '../pages/ResetPassword'
 import Transactions from '../pages/Transactions'
+import TransactionDetail from '../pages/TransactionDetail'
 
 export const router = createBrowserRouter([
   { path: '/', element: <Landing /> },
@@ -56,6 +57,7 @@ export const router = createBrowserRouter([
                     { path: '/profile/password', element: <ChangePassword /> },
           { path: '/notifikasi', element: <Notifications /> },
           { path: '/transactions', element: <Transactions /> },
+          { path: '/transactions/:id', element: <TransactionDetail /> },
         ],
       },
     ],

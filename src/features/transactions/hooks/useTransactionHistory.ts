@@ -10,10 +10,9 @@ const EMPTY_FILTER: TransactionFilter = { from: '', to: '', category: '' }
 
 export const useTransactionHistory = () => {
   const transactions = useBudgetStore((s) => s.transactions)
-  const removeTransaction = useBudgetStore((s) => s.removeTransaction)
   const fetchTransactions = useBudgetStore((s) => s.fetchTransactions)
 
-    // skeleton hanya saat pertama kali memuat dan belum ada data
+  // skeleton hanya saat pertama kali memuat dan belum ada data
   const [loading, setLoading] = useState(
     () => useBudgetStore.getState().transactions.length === 0,
   )
@@ -28,8 +27,6 @@ export const useTransactionHistory = () => {
   const [draft, setDraft] = useState(EMPTY_FILTER)
   const [isFilterOpen, setFilterOpen] = useState(false)
   const [filterError, setFilterError] = useState('')
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [confirmDelete, setConfirmDelete] = useState(false)
 
   const keyword = query.trim().toLowerCase()
   const rows = transactions
@@ -65,22 +62,6 @@ export const useTransactionHistory = () => {
     setFilterError('')
   }
 
-  const selectTransaction = (id: string | null) => {
-    setSelectedId(id)
-    setConfirmDelete(false)
-  }
-
-  // klik pertama minta konfirmasi, klik kedua menghapus
-  const deleteSelected = () => {
-    if (!selectedId) return
-    if (!confirmDelete) {
-      setConfirmDelete(true)
-      return
-    }
-    removeTransaction(selectedId)
-    selectTransaction(null)
-  }
-
   return {
     rows,
     loading,
@@ -101,9 +82,5 @@ export const useTransactionHistory = () => {
     closeFilter: () => setFilterOpen(false),
     applyFilter,
     resetFilter,
-    selected: transactions.find((t) => t.id === selectedId) ?? null,
-    selectTransaction,
-    confirmDelete,
-    deleteSelected,
   }
 }
