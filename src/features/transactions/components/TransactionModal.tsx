@@ -1,33 +1,39 @@
 import clsx from 'clsx'
 import { ArrowDown, ArrowUp, Check, X } from 'lucide-react'
 import { useId } from 'react'
-import Button from '../../../components/ui/Button'
+import Button from '../../../components/ui/Button' // SESUAIKAN kalau named export
+import DatePicker from '../../../components/ui/DatePicker'
 import { FIELD_BASE, fieldTone } from '../../../components/ui/fieldStyles'
 import Modal from '../../../components/ui/Modal'
 import Select from '../../../components/ui/Select'
 import { useTransactionModal } from '../hooks/useTransactionModal'
+import TransactionSuccessModal from './TransactionSuccessModal'
 
-const QUICK_AMOUNTS = [10_000, 20_000, 50_000, 100_000] as const
-
+// SESUAIKAN: pakai konstanta aslimu kalau sudah ada di file ini
 const LABEL_CLASS = 'mb-1.5 block text-xs font-medium text-gray-700'
+const QUICK_AMOUNTS = [10_000, 20_000, 50_000, 100_000]
+const WISHLIST_OPTION = 'Wishlist'
 
-interface ContentProps {
-  onClose: () => void
-}
+const TransactionModalContent = ({ onClose }: { onClose: () => void }) => {
+  const form = useTransactionModal({ onSuccess: onClose }) // SESUAIKAN kalau berbeda
+  const { values, errors } = form
 
-const TransactionModalContent = ({ onClose }: ContentProps) => {
   const titleId = useId()
   const amountId = useId()
   const nameId = useId()
-  const dateId = useId()
   const notesId = useId()
-
-  const form = useTransactionModal({ onSuccess: onClose })
-  const { values, errors } = form
 
   const isIncome = values.type === 'income'
   const showSavingsCategory = isIncome && values.category === 'Tabungan'
-  const showWishlist = showSavingsCategory && values.subCategory === 'Wishlist'
+  const showWishlist =
+    showSavingsCategory && values.subCategory === WISHLIST_OPTION
+
+  // Setelah tersimpan, tampilkan popup "Transaksi Berhasil Disimpan"
+  if (form.result) {
+    return (
+      <TransactionSuccessModal result={form.result} onClose={form.closeSuccess} />
+    )
+  }
 
   return (
     <Modal open onClose={onClose} labelledBy={titleId} size="md">
@@ -215,26 +221,13 @@ const TransactionModalContent = ({ onClose }: ContentProps) => {
 
         {/* Tanggal */}
         <div className="mt-4">
-          <label htmlFor={dateId} className={LABEL_CLASS}>
-            Tanggal Transaksi<span className="text-danger">*</span>
-          </label>
-
-          <input
-            id={dateId}
-            type="date"
+          <DatePicker
+            label="Tanggal Transaksi"
+            required
             value={values.date}
-            onChange={(e) => form.updateDate(e.target.value)}
-            aria-invalid={Boolean(errors.date)}
-            className={clsx(
-              'h-12',
-              FIELD_BASE,
-              fieldTone(Boolean(errors.date)),
-            )}
+            onChange={form.updateDate}
+            error={errors.date}
           />
-
-          {errors.date && (
-            <p className="mt-1.5 text-xs text-danger">{errors.date}</p>
-          )}
         </div>
 
         {/* Catatan */}
