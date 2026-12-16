@@ -93,9 +93,9 @@ const TransactionTable = ({ rows, onSelect, filtered = false }: Props) => {
         })}
       </ul>
 
-      {/* Desktop: tabel dengan lebar kolom tetap supaya header dan isi sejajar */}
+      {/* Desktop: tabel rata tengah dengan lebar kolom tetap */}
       <div className="hidden lg:block">
-        <table className="w-full table-fixed text-left text-xs xl:text-sm">
+        <table className="w-full table-fixed text-center text-xs xl:text-sm">
           <colgroup>
             <col className="w-[15%]" />
             <col className="w-[24%]" />
@@ -111,8 +111,8 @@ const TransactionTable = ({ rows, onSelect, filtered = false }: Props) => {
               <th className="px-3 py-3.5 font-medium">Catatan</th>
               <th className="px-3 py-3.5 font-medium">Jenis Transaksi</th>
               <th className="px-3 py-3.5 font-medium">Kategori</th>
-              <th className="px-3 py-3.5 text-right font-medium">Nominal</th>
-              <th className="px-3 py-3.5 text-center font-medium">Aksi</th>
+              <th className="px-3 py-3.5 font-medium">Nominal</th>
+              <th className="px-3 py-3.5 font-medium">Aksi</th>
             </tr>
           </thead>
 
@@ -154,13 +154,13 @@ const TransactionTable = ({ rows, onSelect, filtered = false }: Props) => {
                   </td>
 
                   <td
-                    className={`whitespace-nowrap px-3 py-4 text-right font-medium tabular-nums ${amountColor(isIncome)}`}
+                    className={`whitespace-nowrap px-3 py-4 font-medium tabular-nums ${amountColor(isIncome)}`}
                   >
                     {isIncome ? '+' : '-'}
                     {formatRupiah(t.amount)}
                   </td>
 
-                  <td className="px-3 py-2 text-center">
+                  <td className="px-3 py-2">
                     <button
                       type="button"
                       aria-label={`Lihat detail transaksi ${note}`}

@@ -1,9 +1,9 @@
 import { FileSpreadsheet, Search, SlidersHorizontal } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import PageHeader from '../components/layout/PageHeader'
 import { TransactionRowsSkeleton } from '../components/skeleton/PageSkeletons'
 import { useReportDownload } from '../features/reports/hooks/useReportDownload'
 import { resolveReportPeriod } from '../features/reports/period'
-import TransactionDetailDrawer from '../features/transactions/components/TransactionDetailDrawer'
 import TransactionEmptyState from '../features/transactions/components/TransactionEmptyState'
 import TransactionFilterModal from '../features/transactions/components/TransactionFilterModal'
 import TransactionTable from '../features/transactions/components/TransactionTable'
@@ -20,6 +20,7 @@ const TABS: { value: TransactionTab; label: string }[] = [
 ]
 
 const Transactions = () => {
+  const navigate = useNavigate()
   const history = useTransactionHistory()
   const showToast = useBudgetStore((s) => s.showToast)
   const { downloadExcel, downloading, error } = useReportDownload()
@@ -160,7 +161,7 @@ const Transactions = () => {
         ) : (
           <TransactionTable
             rows={history.rows}
-            onSelect={history.selectTransaction}
+            onSelect={(id) => navigate(`/transactions/${id}`)}
             filtered={
               history.query.trim() !== '' ||
               history.tab !== 'all' ||
@@ -179,14 +180,6 @@ const Transactions = () => {
         onApply={history.applyFilter}
         onReset={history.resetFilter}
         onClose={history.closeFilter}
-      />
-
-      {/* Detail Transaksi */}
-      <TransactionDetailDrawer
-        transaction={history.selected}
-        confirmDelete={history.confirmDelete}
-        onDelete={history.deleteSelected}
-        onClose={() => history.selectTransaction(null)}
       />
     </div>
   )
