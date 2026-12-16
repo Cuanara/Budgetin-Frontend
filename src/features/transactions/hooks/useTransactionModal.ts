@@ -49,6 +49,16 @@ interface FormErrors {
   savings?: string;
 }
 
+// Ringkasan transaksi yang baru disimpan, dipakai popup "Transaksi Berhasil Disimpan"
+export interface TransactionResult {
+  type: TransactionType;
+  amount: number;
+  title: string;
+  category: string;
+  source: string;
+  date: string;
+}
+
 const todayLocal = () => {
   const d = new Date();
   const month = String(d.getMonth() + 1).padStart(2, '0');
@@ -109,6 +119,7 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
   const [date, setDate] = useState(todayLocal);
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
+  const [result, setResult] = useState<TransactionResult | null>(null);
 
   // pilihan yang tidak ada di daftar aktif otomatis jatuh ke item pertama
   const subCategory = savingsCategories.includes(selectedSubCategory)
@@ -198,6 +209,11 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
     );
   };
 
+  const closeSuccess = () => {
+    setResult(null);
+    onSuccess();
+  };
+
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
 
@@ -253,6 +269,15 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
 
     submitting.current = true;
 
+    const summary: TransactionResult = {
+      type,
+      amount,
+      title: title.trim(),
+      category,
+      source: isIncome ? category : source,
+      date,
+    };
+
     try {
       // Setoran Wishlist: BE hanya mengenali wishlist_id di endpoint setoran
       // tabungan (bukan di /transactions), jadi langsung ke sana.
@@ -263,8 +288,7 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
           fetchWishlists(),
           fetchBalance(),
         ]);
-        showToast('Setoran wishlist berhasil disimpan!');
-        onSuccess();
+        setResult(summary);
         return;
       }
 
@@ -287,7 +311,7 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
 
       await fetchTransactions();
 
-      onSuccess();
+      setResult(summary);
     } catch (err) {
       showToast(
         err instanceof Error
@@ -316,6 +340,8 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
     sources: EXPENSE_SOURCES,
     savingsCategories,
     wishlistTarget,
+    result,
+    closeSuccess,
     selectType,
     handleAmountInput,
     addPreset,
