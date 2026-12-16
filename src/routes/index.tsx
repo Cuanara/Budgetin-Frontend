@@ -12,6 +12,7 @@ import Register from '../pages/Register'
 import VerifyOtp from '../pages/VerifyOtp'
 import VerifySuccess from '../pages/VerifySuccess'
 import Savings from '../pages/Savings'
+import SavingsAll from '../pages/SavingsAll'
 import Wishlist from '../pages/Wishlist'
 import WishlistDetail from '../pages/WishlistDetail'
 import WishlistArchive from '../pages/WishlistArchive'
@@ -48,6 +49,7 @@ export const router = createBrowserRouter([
           { path: '/budget/riwayat', element: <BudgetHistory /> },          
           { path: '/wishlist', element: <Wishlist /> },
           { path: '/savings', element: <Savings /> },
+                    { path: '/savings/all', element: <SavingsAll /> },
           { path: '/wishlist/:id', element: <WishlistDetail /> },
           { path: '/wishlist/archive', element: <WishlistArchive /> },
           { path: '/profile', element: <Profile /> },

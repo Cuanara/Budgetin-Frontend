@@ -1,11 +1,10 @@
+import { Plus } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
 import { SavingsSkeleton } from '../components/skeleton/PageSkeletons'
 import AddTargetModal from '../features/savings/components/AddTargetModal'
 import SavingsDepositSuccessModal from '../features/savings/components/SavingsDepositSuccessModal'
 import SavingsGoalList from '../features/savings/components/SavingsGoalList'
-import SavingsRecentDeposits from '../features/savings/components/SavingsRecentDeposits'
 import SavingsSummary from '../features/savings/components/SavingsSummary'
-import SavingsWishlistModal from '../features/savings/components/SavingsWishlistModal'
 import { useSavings } from '../features/savings/hooks/useSavings'
 import { useSavingsLoaded } from '../features/savings/hooks/useSavingsLoaded'
 import { useSavingsModals } from '../features/savings/hooks/useSavingsModals'
@@ -13,7 +12,6 @@ import { useSavingsModals } from '../features/savings/hooks/useSavingsModals'
 const Savings = () => {
   const {
     goals,
-    deposits,
     total,
     monthlyGain,
     walletBalance,
@@ -21,13 +19,31 @@ const Savings = () => {
     reachedPercent,
     activeCount,
   } = useSavings()
-  const { modal, wishlistItems, openAddTarget, openWishlist, closeModal } =
-    useSavingsModals()
+  const {
+    modal,
+    wishlistOpen,
+    wishlistItems,
+    openAddTarget,
+    closeModal,
+    toggleWishlist,
+  } = useSavingsModals()
   const loaded = useSavingsLoaded()
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Tabungan" />
+      <PageHeader
+        title="Tabungan"
+        action={
+          <button
+            type="button"
+            onClick={openAddTarget}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0B3B24] px-5 py-3 text-sm font-medium text-white shadow-md transition hover:bg-[#0F4A2E]"
+          >
+            <Plus size={16} aria-hidden="true" />
+            Tambah Target
+          </button>
+        }
+      />
 
       {!loaded ? (
         <SavingsSkeleton />
@@ -42,24 +58,18 @@ const Savings = () => {
             reachedPercent={reachedPercent}
           />
 
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-            <SavingsGoalList
-              goals={goals}
-              activeCount={activeCount}
-              onOpenWishlist={openWishlist}
-            />
-            <SavingsRecentDeposits deposits={deposits} onAddTarget={openAddTarget} />
-          </div>
+          <SavingsGoalList
+            goals={goals}
+            activeCount={activeCount}
+            wishlistItems={wishlistItems}
+            wishlistOpen={wishlistOpen}
+            onToggleWishlist={toggleWishlist}
+          />
         </>
       )}
 
       <SavingsDepositSuccessModal />
       <AddTargetModal open={modal === 'add'} onClose={closeModal} />
-      <SavingsWishlistModal
-        open={modal === 'wishlist'}
-        items={wishlistItems}
-        onClose={closeModal}
-      />
     </div>
   )
 }
