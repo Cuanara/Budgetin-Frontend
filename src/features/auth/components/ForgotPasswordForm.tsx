@@ -34,9 +34,12 @@ export default function ForgotPasswordForm() {
 
   return (
     <div>
+      <Link to="/login" className="mb-6 inline-block text-xs text-muted hover:text-primary hover:underline">
+        ‹ Kembali ke login
+      </Link>
       <h2 className="text-center text-2xl font-extrabold sm:text-3xl lg:text-left lg:text-4xl">Lupa password?</h2>
       <p className="mt-2 text-center text-xs text-muted sm:text-sm lg:text-left">
-        Masukkan emailmu, nanti kami kirim tautan untuk reset password.
+        Masukkan email akunmu. Kami akan mengirim tautan untuk membuat password baru.
       </p>
 
       <form onSubmit={submit} noValidate className="mt-6 space-y-5 sm:mt-8">

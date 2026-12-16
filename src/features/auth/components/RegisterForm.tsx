@@ -79,7 +79,7 @@ export default function RegisterForm() {
                   onClick={() => setShowTerms(true)}
                   className="font-semibold text-primary hover:underline"
                 >
-                  Syarat & Ketentuan
+                  Syarat dan Ketentuan
                 </button>
               </span>
             </label>

@@ -34,9 +34,14 @@ export function useRegisterForm() {
       if (err instanceof ApiError && err.fieldErrors) {
         const f = err.fieldErrors
         if (f.name?.[0]) setError('name', { message: f.name[0] })
-        if (f.email?.[0]) setError('email', { message: f.email[0] })
+        if (f.email?.[0]) {
+          const msg = f.email[0]
+          setError('email', {
+            message: /terdaftar/i.test(msg) ? 'Email ini sudah terdaftar.' : msg,
+          })
+        }
         if (f.password?.[0]) setError('password', { message: f.password[0] })
-        setServerError('Ada yang belum sesuai. Periksa lagi ya.')
+        setServerError('Registrasi belum berhasil. Cek lagi datamu.')
         return
       }
       setServerError(
