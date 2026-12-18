@@ -14,13 +14,19 @@ let echo: Echo<'reverb'> | null = null
 export function connectEcho(token: string): Echo<'reverb'> {
   disconnectEcho()
 
-  const scheme = import.meta.env.VITE_REVERB_SCHEME ?? 'http'
-  const port = Number(import.meta.env.VITE_REVERB_PORT ?? 8080)
+  const scheme = import.meta.env.VITE_REVERB_SCHEME || 'http'
+  const port = Number(import.meta.env.VITE_REVERB_PORT) || 8080
+  const host = import.meta.env.VITE_REVERB_HOST || 'localhost'
+  const key = import.meta.env.VITE_REVERB_APP_KEY
+
+  if (!key) {
+    console.error('VITE_REVERB_APP_KEY kosong. Isi di file .env lalu restart npm run dev.')
+  }
 
   echo = new Echo({
     broadcaster: 'reverb',
-    key: import.meta.env.VITE_REVERB_APP_KEY,
-    wsHost: import.meta.env.VITE_REVERB_HOST ?? 'localhost',
+    key,
+    wsHost: host,
     wsPort: port,
     wssPort: port,
     forceTLS: scheme === 'https',

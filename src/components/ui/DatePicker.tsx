@@ -9,6 +9,9 @@ interface Props {
   onChange: (value: string) => void
   required?: boolean
   error?: string
+  // Rentang yang disorot hijau muda di kalender (opsional, format YYYY-MM-DD)
+  rangeFrom?: string
+  rangeTo?: string
 }
 
 const MONTHS = [
@@ -33,7 +36,15 @@ const parseIso = (value: string) => {
 const NAV_BUTTON =
   'grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl bg-emerald-50 text-[#0B3B24] transition hover:bg-emerald-100'
 
-const DatePicker = ({ label, value, onChange, required, error }: Props) => {
+const DatePicker = ({
+  label,
+  value,
+  onChange,
+  required,
+  error,
+  rangeFrom,
+  rangeTo,
+}: Props) => {
   const now = new Date()
   const today = toIso(now.getFullYear(), now.getMonth(), now.getDate())
   const selected = parseIso(value)
@@ -120,7 +131,7 @@ const DatePicker = ({ label, value, onChange, required, error }: Props) => {
         aria-invalid={Boolean(error)}
         onClick={toggle}
         className={clsx(
-          'flex h-12 items-center justify-between text-left',
+          'flex h-[58px] items-center justify-between text-left',
           FIELD_BASE,
           fieldTone(Boolean(error)),
         )}
@@ -165,6 +176,10 @@ const DatePicker = ({ label, value, onChange, required, error }: Props) => {
 
                 {cells.map((c) => {
                   const isSelected = c.iso === value
+                  // Hijau muda hanya untuk tanggal di dalam rentang Dari-Sampai
+                  const inRange = Boolean(
+                    rangeFrom && rangeTo && c.iso >= rangeFrom && c.iso <= rangeTo,
+                  )
                   return (
                     <button
                       key={c.iso}
@@ -178,9 +193,11 @@ const DatePicker = ({ label, value, onChange, required, error }: Props) => {
                         'grid aspect-square cursor-pointer place-items-center rounded-xl text-sm transition',
                         isSelected
                           ? 'bg-black font-semibold text-white'
-                          : c.inMonth
+                          : inRange
                             ? 'bg-emerald-50 text-[#0F1F17] hover:bg-emerald-100'
-                            : 'text-gray-300 hover:bg-gray-50',
+                            : c.inMonth
+                              ? 'text-[#0F1F17] hover:bg-gray-50'
+                              : 'text-gray-300 hover:bg-gray-50',
                         c.iso === today && !isSelected && 'ring-2 ring-black',
                       )}
                     >

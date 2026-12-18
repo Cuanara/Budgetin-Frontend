@@ -81,7 +81,7 @@ const Select = ({
         aria-invalid={Boolean(error)}
         onClick={() => setOpen((o) => !o)}
         className={clsx(
-          'flex h-12 items-center justify-between text-left',
+          'flex h-[58px] items-center justify-between text-left',
           FIELD_BASE,
           fieldTone(Boolean(error)),
         )}
