@@ -10,7 +10,7 @@ import { useRegisterForm } from '../hooks/useRegisterForm'
 import GoogleIcon from './GoogleIcon'
 
 export default function RegisterForm() {
-    const {
+  const {
     register,
     submit,
     isSubmitting,
@@ -21,17 +21,17 @@ export default function RegisterForm() {
     agreeError,
     acceptTerms,
   } = useRegisterForm()
-  
+
   const { googleButtonRef, googleError, isGoogleLoading } = useGoogleAuth()
   const [showTerms, setShowTerms] = useState(false)
 
   return (
     <div>
-      <h2 className="text-center text-2xl font-extrabold sm:text-3xl lg:text-left lg:text-4xl">Buat akun baru</h2>
-      <p className="mt-2 text-center text-xs text-muted sm:text-sm lg:text-left">Gratis, dan cuma butuh semenit.</p>
+      <h2 className="text-center text-2xl font-extrabold sm:text-3xl lg:text-left [@media(max-height:700px)]:text-2xl">Buat akun baru</h2>
+      <p className="mt-2 text-center text-xs text-muted sm:text-sm lg:text-left [@media(max-height:700px)]:mt-1">Gratis, dan cuma butuh semenit.</p>
 
-      <div className="mt-6 space-y-5 sm:mt-8">
-        <form onSubmit={submit} noValidate className="space-y-5">
+      <div className="mt-6 space-y-5 sm:mt-8 [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:space-y-3">
+        <form onSubmit={submit} noValidate className="space-y-5 [@media(max-height:700px)]:space-y-2.5">
           {serverError && <Alert message={serverError} />}
 
           <Input
@@ -61,7 +61,7 @@ export default function RegisterForm() {
               {...register('password')}
             />
             {!passwordError && (
-              <p className="mt-1.5 text-xs text-muted">Minimal 8 karakter.</p>
+              <p className="mt-1.5 text-xs text-muted [@media(max-height:700px)]:mt-1">Minimal 8 karakter.</p>
             )}
           </div>
 
@@ -74,12 +74,12 @@ export default function RegisterForm() {
               />
               <span>
                 Aku setuju dengan{' '}
-               <button
+                <button
                   type="button"
                   onClick={() => setShowTerms(true)}
                   className="font-semibold text-primary hover:underline"
                 >
-                  Syarat & Ketentuan
+                  Syarat dan Ketentuan
                 </button>
               </span>
             </label>
@@ -121,7 +121,7 @@ export default function RegisterForm() {
         </div>
       </div>
 
-      <p className="mt-6 text-center text-sm text-muted">
+      <p className="mt-6 text-center text-sm text-muted [@media(max-height:700px)]:mt-3">
         Sudah punya akun?{' '}
         <Link to="/login" className="font-semibold text-primary hover:underline">
           Masuk
