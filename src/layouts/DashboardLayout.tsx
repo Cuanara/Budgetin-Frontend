@@ -9,6 +9,7 @@ import { useProfile } from '../hooks/useProfile'
 import type { UserProfile } from '../types/profile'
 import { LogoutModal } from '../components/LogoutModal'
 import { useLogout } from '../features/auth/hooks/useLogout'
+import { NotificationBell } from '../features/notifications/components/NotificationBell'
 
 const DashboardLayout = () => {
   useNotificationRealtime()
@@ -64,11 +65,8 @@ const DashboardLayout = () => {
             <Menu className="size-5" />
           </button>
 
-          <span className="text-sm font-bold text-[#0B3B24]">
-            Budgetin
-          </span>
+                    <NotificationBell />
 
-          <div className="w-10" />
         </header>
 
         {/* Main Content */}
