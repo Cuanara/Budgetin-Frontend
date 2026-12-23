@@ -83,7 +83,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         }`}
       >
         {/* Branding and Navigation */}
-        <div className="space-y-7">
+        <div className="space-y-4">
 
           {/* Logo Budgetin Asli */}
           <div className="flex items-center justify-between">
@@ -111,10 +111,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* Navigation Menu */}
           <nav className="space-y-1.5">
-            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#738078]">
-              MENU
-            </p>
-
             <Link
               to="/dashboard"
               onClick={onClose}
