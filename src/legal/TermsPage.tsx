@@ -3,7 +3,7 @@ import { LegalDocument, type LegalSection } from "./LegalDocument";
 const sections: LegalSection[] = [
   {
     title: "Penggunaan akun",
-    body: "Anda bertanggung jawab menjaga kata sandi dan semua aktivitas di akunmu. Satu akun untuk satu orang, dan tidak boleh dipakai untuk menyalahgunakan layanan.",
+    body: "Kamu bertanggung jawab menjaga kata sandi dan semua aktivitas di akunmu. Satu akun untuk satu orang, dan tidak boleh dipakai untuk menyalahgunakan layanan.",
   },
   {
     title: "Catatan keuangan dan budget",
@@ -29,7 +29,7 @@ export const TermsPage = () => {
       id="syarat"
       title="Syarat dan Ketentuan"
       updatedAt="18 November 2026"
-      description="Dengan bikin akun dan pakai Budgetin, anda setuju dengan aturan di bawah. Singkat kok, baca dulu ya."
+      description={"Dengan bikin akun dan pakai Budgetin, kamu setuju dengan aturan di bawah.\nSingkat kok, baca dulu ya."}
       sections={sections}
     />
   );
