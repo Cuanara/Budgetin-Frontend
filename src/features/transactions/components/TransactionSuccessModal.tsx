@@ -21,6 +21,8 @@ const formatLongDate = (iso: string) => {
 const TransactionSuccessModal = ({ result, onClose }: Props) => {
   const isIncome = result.type === 'income'
   const noun = isIncome ? 'Pemasukan' : 'Pengeluaran'
+  // "Rp." ditampilkan lebih kecil dari angkanya, sesuai desain
+  const amount = formatRupiah(result.amount).replace(/^Rp\.?\s*/, '')
 
   const rows: [string, string][] = [
     [noun, result.title],
@@ -33,7 +35,7 @@ const TransactionSuccessModal = ({ result, onClose }: Props) => {
     <Modal open onClose={onClose} labelledBy="transaction-success-title" size="md">
       <div className="flex flex-col items-center text-center">
         <div className="grid size-16 place-items-center rounded-full bg-[#0F4A2E] text-white">
-          <Check size={30} strokeWidth={3} aria-hidden="true" />
+          <Check size={30} strokeWidth={2.5} aria-hidden="true" />
         </div>
         <h2 id="transaction-success-title" className="mt-5 text-xl font-semibold text-[#0F1F17]">
           Transaksi Berhasil Disimpan!
@@ -45,15 +47,16 @@ const TransactionSuccessModal = ({ result, onClose }: Props) => {
       </div>
 
       <div className="mt-6 rounded-2xl border border-gray-100 bg-[#F6F9F6] p-4">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-[11px] text-gray-500">Nominal Transaksi</p>
-            <p className="mt-1 text-2xl font-semibold text-[#0F1F17]">
-              {formatRupiah(result.amount)}
+            <p className="mt-1 flex items-baseline gap-1 text-[#0F1F17]">
+              <span className="text-sm font-medium text-gray-500">Rp.</span>
+              <span className="text-2xl font-semibold">{amount}</span>
             </p>
           </div>
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium ${
+            className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-[11px] font-medium ${
               isIncome ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'
             }`}
           >
@@ -66,15 +69,15 @@ const TransactionSuccessModal = ({ result, onClose }: Props) => {
           {rows.map(([label, value]) => (
             <div key={label} className="flex items-start justify-between gap-4 py-1.5 text-xs">
               <dt className="shrink-0 text-gray-500">{label}</dt>
-              <dd className="min-w-0 break-words text-right font-medium text-[#0F1F17]">{value}</dd>
+              <dd className="min-w-0 break-words text-right font-semibold text-[#0F1F17]">{value}</dd>
             </div>
           ))}
         </dl>
       </div>
 
-      <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-emerald-700">
-        <CircleCheck size={13} aria-hidden="true" />
-        Saldo tabungan &amp; persentase budget disinkronkan
+      <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-[11px] font-medium text-[#0F4A2E]">
+        <CircleCheck size={13} className="shrink-0" aria-hidden="true" />
+        Saldo tabungan &amp; persentase budget otomatis disinkronkan
       </p>
 
       <button
