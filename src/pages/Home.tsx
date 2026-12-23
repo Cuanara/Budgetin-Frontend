@@ -24,19 +24,19 @@ const Home = () => {
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-4 sm:gap-6">
-      <PageHeader
-        title="Dashboard"
-        action={
-          <button
-            type="button"
-            onClick={openTransactionModal}
-            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-xs font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
-          >
-            <Plus className="size-4" aria-hidden="true" />
-            Tambah transaksi
-          </button>
-        }
-      />
+      <PageHeader title="Dashboard" />
+
+      {/* Tombol di bawah notifikasi, rata kanan (HP: selebar layar) */}
+      <div className="flex sm:justify-end">
+        <button
+          type="button"
+          onClick={openTransactionModal}
+          className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-5 text-xs font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
+        >
+          <Plus className="size-4" aria-hidden="true" />
+          Tambah transaksi
+        </button>
+      </div>
 
       {loading ? (
         <DashboardSkeleton />
