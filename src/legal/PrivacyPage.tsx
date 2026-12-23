@@ -3,7 +3,7 @@ import { LegalDocument, type LegalSection } from "./LegalDocument";
 const sections: LegalSection[] = [
   {
     title: "Data yang kami kumpulkan",
-    body: "Nama, email, catatan pemasukan dan pengeluaran, budget bulanan, serta daftar wishlist beserta harga dan alasan yang anda tulis.",
+    body: "Nama, email, catatan pemasukan dan pengeluaran, budget bulanan, serta daftar wishlist beserta harga dan alasan yang kamu tulis.",
   },
   {
     title: "Cara data dipakai",
@@ -15,7 +15,7 @@ const sections: LegalSection[] = [
   },
   {
     title: "Hakmu atas data",
-    body: "Anda bisa melihat, mengubah, atau menghapus datamu, termasuk menghapus akun, kapan saja lewat pengaturan.",
+    body: "Kamu bisa melihat, mengubah, atau menghapus datamu, termasuk menghapus akun, kapan saja lewat pengaturan.",
   },
   {
     title: "Kontak kami",
@@ -29,7 +29,7 @@ export const PrivacyPage = () => {
       id="privasi"
       title="Kebijakan Privasi"
       updatedAt="18 November 2026"
-      description="Kami hanya mengumpulkan data yang dibutuhkan supaya pencatatan, budget, dan wishlist anda berjalan lancar."
+      description={"Kami hanya mengumpulkan data yang dibutuhkan supaya pencatatan,\nbudget, dan wishlist kamu berjalan lancar."}
       sections={sections}
     />
   );
