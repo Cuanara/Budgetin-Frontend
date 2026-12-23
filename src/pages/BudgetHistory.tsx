@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import PageHeader from '../components/layout/PageHeader'
 import BudgetHistoryCard from '../features/budget/components/BudgetHistoryCard'
@@ -9,18 +9,15 @@ const BudgetHistory = () => {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader
-        title="Budget › Riwayat Alokasi Budget"
-        action={
-          <Link
-            to="/budget"
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-medium text-[#0B3B24] shadow-sm transition hover:bg-gray-50"
-          >
-            <ArrowLeft size={14} />
-            Kembali
-          </Link>
-        }
-      />
+      <PageHeader title="Budget › Riwayat Alokasi Budget" />
+
+      <Link
+        to="/budget"
+        className="inline-flex items-center gap-1 self-start text-sm font-medium text-[#0B3B24] hover:underline"
+      >
+        <ChevronLeft size={18} aria-hidden="true" />
+        Kembali
+      </Link>
 
       {loading ? (
         <div className="flex flex-col gap-4">
