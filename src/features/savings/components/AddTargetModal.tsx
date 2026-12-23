@@ -43,7 +43,7 @@ const AddTargetModal = ({ open, onClose }: Props) => {
         />
 
         <label htmlFor="target-amount" className="mb-1.5 block text-xs text-gray-600">
-          Target (Opsional)
+          Target 
         </label>
         <input
           id="target-amount"
