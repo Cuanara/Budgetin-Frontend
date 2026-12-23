@@ -1,15 +1,11 @@
 import clsx from 'clsx'
-import { ArrowUpDown, ChevronDown, ChevronLeft, Heart, Search } from 'lucide-react'
+import { ChevronDown, ChevronLeft, Heart, Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import PageHeader from '../components/layout/PageHeader'
 import { SavingsSkeleton } from '../components/skeleton/PageSkeletons'
 import SavingsGoalRow from '../features/savings/components/SavingsGoalRow'
 import SavingsWishlistDropdown from '../features/savings/components/SavingsWishlistDropdown'
-import {
-  SORT_LABEL,
-  useAllGoals,
-  type GoalTab,
-} from '../features/savings/hooks/useAllGoals'
+import { useAllGoals, type GoalTab } from '../features/savings/hooks/useAllGoals'
 import { useSavingsLoaded } from '../features/savings/hooks/useSavingsLoaded'
 import { useSavingsModals } from '../features/savings/hooks/useSavingsModals'
 
@@ -54,15 +50,6 @@ const SavingsAll = () => {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={list.cycleSort}
-            aria-label={`Urutkan: ${SORT_LABEL[list.sort]}`}
-            title={SORT_LABEL[list.sort]}
-            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl bg-[#0B3B24] text-white shadow-md transition hover:bg-[#0F4A2E]"
-          >
-            <ArrowUpDown size={18} aria-hidden="true" />
-          </button>
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2">
