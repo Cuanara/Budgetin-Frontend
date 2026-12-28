@@ -49,14 +49,21 @@ export const HeaderSection = () => {
       className="sticky top-0 z-50 flex h-21.25 w-full flex-col items-start border-b border-[#dce9e1] bg-white px-30 py-0 max-lg:px-6 max-md:px-4"
     >
       <div className="relative flex h-21 w-full max-w-300 items-center justify-between px-10 py-0 max-lg:px-0">
-        <Link
-          className="inline-flex h-21 items-center"
-          to="/"
-          aria-label="Budgetin beranda"
-        >
-          <img src={logo} alt="Budgetin" className="h-11 w-auto max-md:h-9" />
-        </Link>
-
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={toggleMenu}
+            aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
+            aria-expanded={menuOpen}
+            aria-controls="menu-mobile"
+            className="inline-flex h-10 w-10 items-center justify-center text-[#0e1a14] transition-colors hover:bg-[#f5f9f6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d452f] focus-visible:ring-offset-2 md:hidden"
+          >
+            {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          </button>
+          <Link className="inline-flex h-21 items-center" to="/" aria-label="Budgetin beranda">
+            <img src={logo} alt="Budgetin" className="h-11 w-auto max-md:h-9" />
+          </Link>
+        </div>
         <nav aria-label="Navigasi utama" className="max-md:hidden">
           <ul className="inline-flex items-start gap-1.5">
             {navigationItems.map((item) => {
@@ -94,17 +101,6 @@ export const HeaderSection = () => {
             Daftar
           </Link>
         </div>
-
-        <button
-          type="button"
-          onClick={toggleMenu}
-          aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
-          aria-expanded={menuOpen}
-          aria-controls="menu-mobile"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-solid border-[#dce9e1] bg-white text-[#0e1a14] transition-colors hover:bg-[#f5f9f6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d452f] focus-visible:ring-offset-2 md:hidden"
-        >
-          {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-        </button>
       </div>
 
       <nav
@@ -112,9 +108,7 @@ export const HeaderSection = () => {
         aria-label="Menu"
         aria-hidden={!menuOpen}
         className={`absolute left-4 top-full mt-2 flex w-max flex-col items-start gap-3 rounded-3xl bg-[#d6efe2]/90 p-3 shadow-md backdrop-blur-sm transition-[opacity,transform,visibility] duration-150 md:hidden ${
-          menuOpen
-            ? "visible translate-y-0 opacity-100"
-            : "invisible -translate-y-1 opacity-0"
+          menuOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0"
         }`}
       >
         {navigationItems.map((item) => {
@@ -126,9 +120,7 @@ export const HeaderSection = () => {
               href={item.href}
               aria-current={isActive ? "page" : undefined}
               onClick={(e) => handleMobileNavClick(e, item.href)}
-              className={`${MOBILE_PILL} bg-white hover:bg-[#f5f9f6] ${
-                isActive ? "text-[#0d452f]" : "text-[#0e1a14]"
-              }`}
+              className={`${MOBILE_PILL} bg-white hover:bg-[#f5f9f6] ${isActive ? "text-[#0d452f]" : "text-[#0e1a14]"}`}
             >
               {item.label}
             </a>
@@ -136,18 +128,10 @@ export const HeaderSection = () => {
         })}
 
         <div className="flex items-center gap-2">
-          <Link
-            to="/register"
-            onClick={closeMenu}
-            className={`${MOBILE_PILL} bg-[#0d452f] text-white hover:bg-[#0a3826]`}
-          >
+          <Link to="/register" onClick={closeMenu} className={`${MOBILE_PILL} bg-[#0d452f] text-white hover:bg-[#0a3826]`}>
             Daftar
           </Link>
-          <Link
-            to="/login"
-            onClick={closeMenu}
-            className={`${MOBILE_PILL} bg-white text-[#0e1a14] hover:bg-[#f5f9f6]`}
-          >
+          <Link to="/login" onClick={closeMenu} className={`${MOBILE_PILL} bg-white text-[#0e1a14] hover:bg-[#f5f9f6]`}>
             Masuk
           </Link>
         </div>
