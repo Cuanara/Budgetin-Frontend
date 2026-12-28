@@ -1,4 +1,4 @@
-import { ArrowDownUp, Search, SlidersHorizontal } from 'lucide-react'
+import { ArrowDownUp, ListFilter, Search } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -28,6 +28,7 @@ const SORT_OPTIONS: { value: WishlistSort; label: string }[] = [
 
 interface MenuProps<T extends string> {
   icon: ReactNode
+  iconRight?: boolean
   label: string
   options: { value: T; label: string }[]
   value: T
@@ -36,6 +37,7 @@ interface MenuProps<T extends string> {
 
 function MenuButton<T extends string>({
   icon,
+  iconRight = false,
   label,
   options,
   value,
@@ -114,10 +116,11 @@ function MenuButton<T extends string>({
         onClick={() => setOpen((previous) => !previous)}
         className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#0B3B24] px-3 text-white shadow-sm transition hover:bg-[#08301d] sm:px-4"
       >
-        {icon}
+        {!iconRight && icon}
         <span className="hidden text-[11px] sm:inline">
           {label}
         </span>
+        {iconRight && icon}
       </button>
 
       {open &&
@@ -183,24 +186,23 @@ const WishlistToolbar = ({
     <div className="relative flex w-full min-w-0 items-center justify-between gap-2">
       {/* Search + Filter */}
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <label className="flex h-10 w-full min-w-0 max-w-[220px] items-center gap-2 rounded-full border border-[#E5EEE8] bg-white px-3 shadow-sm focus-within:border-[#0B3B24]">
-          <Search
-            size={14}
-            className="shrink-0 text-gray-400"
-          />
-
+        <label className="flex h-10 w-full min-w-0 max-w-[260px] items-center overflow-hidden rounded-full border border-[#E5EEE8] bg-white shadow-sm focus-within:border-[#0B3B24]">
           <input
             type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Cari"
             aria-label="Cari wishlist"
-            className="w-full min-w-0 bg-transparent text-[11px] outline-none placeholder:text-gray-400"
+            className="h-full w-full min-w-0 bg-transparent px-4 text-[11px] outline-none placeholder:text-gray-400"
           />
+
+          <span className="grid h-full w-11 shrink-0 cursor-pointer place-items-center bg-[#0B3B24] text-white">
+            <Search size={14} aria-hidden="true" />
+          </span>
         </label>
 
         <MenuButton
-          icon={<SlidersHorizontal size={15} />}
+          icon={<ListFilter size={15} />}
           label="Filter"
           options={FILTER_OPTIONS}
           value={filter}
@@ -211,6 +213,7 @@ const WishlistToolbar = ({
       {/* Sorting */}
       <MenuButton
         icon={<ArrowDownUp size={15} />}
+        iconRight
         label="Urutkan Dari"
         options={SORT_OPTIONS}
         value={sort}

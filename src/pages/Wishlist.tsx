@@ -23,9 +23,9 @@ const Wishlist = () => {
           type="button"
           onClick={page.openForm}
           aria-label="Tambah wishlist"
-          className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#0B3B24] px-4 text-xs font-medium text-white shadow-sm transition hover:bg-[#08301d] sm:h-12"
+          className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-[#0B3B24] px-4 text-[11px] font-medium text-white shadow-sm transition hover:bg-[#08301d]"
         >
-          <Plus size={16} />
+          <Plus size={14} />
           <span className="hidden sm:inline">Tambah Wishlist</span>
         </button>
 
