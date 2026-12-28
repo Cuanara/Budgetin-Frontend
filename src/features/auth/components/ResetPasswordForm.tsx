@@ -4,31 +4,22 @@ import Alert from '../../../components/ui/Alert'
 import Button from '../../../components/ui/Button'
 import Input from '../../../components/ui/Input'
 import { useResetPasswordForm } from '../hooks/useResetPasswordForm'
-import OtpInput from './OtpInput'
 
 export default function ResetPasswordForm() {
   const navigate = useNavigate()
   const {
-    email,
-    digits,
-    changeDigits,
-    otpError,
     register,
     submit,
     isSubmitting,
     serverError,
     isDone,
-    hasEmail,
-    isResending,
-    canResend,
-    countdownLabel,
-    resend,
+    hasValidLink,
     passwordError,
     confirmPasswordError,
   } = useResetPasswordForm()
 
   // Dibuka tanpa token/email dari tautan email
-  if (!hasEmail && !isDone) return <Navigate to="/forgot-password" replace />
+  if (!hasValidLink && !isDone) return <Navigate to="/forgot-password" replace />
 
   if (isDone) {
     return (
@@ -51,38 +42,21 @@ export default function ResetPasswordForm() {
 
   return (
     <div>
-      <h2 className="text-center text-2xl font-extrabold sm:text-3xl lg:text-left lg:text-4xl">Reset password</h2>
+      <h2 className="text-center text-2xl font-extrabold sm:text-3xl lg:text-left lg:text-4xl">Buat password baru</h2>
       <p className="mt-2 text-center text-xs text-muted sm:text-sm lg:text-left">
-        Masukkan kode OTP 6 digit yang dikirim ke <strong className="text-gray-900">{email}</strong> beserta password barumu.
+        Minimal 8 karakter dengan kombinasi huruf dan angka.
       </p>
 
       <form onSubmit={submit} noValidate className="mt-6 space-y-5 sm:mt-8">
         {serverError && <Alert message={serverError} />}
 
-        <div>
-          <label className="mb-2 block text-xs font-medium text-gray-900">Kode OTP</label>
-          <OtpInput digits={digits} onChange={changeDigits} invalid={!!otpError} disabled={isSubmitting} />
-          {otpError && <p className="mt-2 text-center text-xs text-danger">{otpError}</p>}
-          <div className="mt-2 flex items-center justify-between text-xs text-muted">
-            <span>{canResend ? "Belum dapat kode?" : `Kirim ulang dalam ${countdownLabel}`}</span>
-            <button
-              type="button"
-              onClick={resend}
-              disabled={!canResend || isResending}
-              className="font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:no-underline"
-            >
-              Kirim ulang
-            </button>
-          </div>
-        </div>
-
         <Input
           label="Password baru"
           type="password"
-          placeholder="Minimal 8 karakter (huruf & angka)"
+          placeholder="Masukkan password baru"
           autoComplete="new-password"
           error={passwordError}
-          {...register("password")}
+          {...register('password')}
         />
 
         <Input
@@ -91,7 +65,7 @@ export default function ResetPasswordForm() {
           placeholder="Ketik ulang password"
           autoComplete="new-password"
           error={confirmPasswordError}
-          {...register("confirmPassword")}
+          {...register('confirmPassword')}
         />
 
         <Button type="submit" loading={isSubmitting}>
@@ -99,5 +73,5 @@ export default function ResetPasswordForm() {
         </Button>
       </form>
     </div>
-  );
+  )
 }
