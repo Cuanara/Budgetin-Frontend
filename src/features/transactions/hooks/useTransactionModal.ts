@@ -283,12 +283,8 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
       // tabungan (bukan di /transactions), jadi langsung ke sana.
       if (selectedWishlistId && selectedGoalId) {
         await SavingsService.deposit(selectedGoalId, amount, selectedWishlistId);
-        await Promise.all([
-          fetchSavingsGoals(),
-          fetchWishlists(),
-          fetchBalance(),
-        ]);
         setResult(summary);
+        void Promise.all([fetchSavingsGoals(), fetchWishlists(), fetchBalance()]);
         return;
       }
 
@@ -298,26 +294,21 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
         title: title.trim(),
         category,
         source: isIncome ? category : source,
-        subCategory:
-          isIncome && category === 'Tabungan' ? subCategory : undefined,
+        subCategory: isIncome && category === "Tabungan" ? subCategory : undefined,
         savingsGoalId: selectedGoalId,
         date,
         notes: notes.trim(),
       });
 
-      if (isIncome && category === 'Tabungan') {
-        await fetchSavingsGoals();
+      setResult(summary);
+
+      if (isIncome && category === "Tabungan") {
+        void fetchSavingsGoals();
       }
 
-      await fetchTransactions();
-
-      setResult(summary);
+      void fetchTransactions();
     } catch (err) {
-      showToast(
-        err instanceof Error
-          ? err.message
-          : 'Gagal menyimpan transaksi. Coba lagi.',
-      );
+      showToast(err instanceof Error ? err.message : "Gagal menyimpan transaksi. Coba lagi.");
     } finally {
       submitting.current = false;
     }
