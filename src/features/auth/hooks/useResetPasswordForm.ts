@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { useLocation } from "react-router-dom";
 import { useCountdown } from "../../../hooks/useCountdown";
 import { ApiError } from "../../../services/apiClient";
-import { forgotPassword, resetPassword } from "../../../services/authService";
+import { forgotPassword, resetPassword, verifyResetOtp } from "../../../services/authService";
 import { resetPasswordSchema, type ResetPasswordFormValues } from "../schemas";
 
 const RESEND_SECONDS = 45;
@@ -15,6 +15,8 @@ export function useResetPasswordForm() {
 
   const [step, setStep] = useState<"otp" | "password">("otp");
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+  const [resetToken, setResetToken] = useState("");
   const [otpError, setOtpError] = useState("");
   const [serverError, setServerError] = useState("");
   const [isDone, setIsDone] = useState(false);
@@ -39,15 +41,31 @@ export function useResetPasswordForm() {
     if (serverError) setServerError("");
   };
 
-  const confirmOtpStep = () => {
-    if (!isOtpComplete) {
-      setOtpError("Masukkan 6 digit kode OTP");
-      return;
-    }
-    setOtpError("");
-    setServerError("");
-    setStep("password");
-  };
+    const confirmOtpStep = async () => {
+      if (!isOtpComplete) {
+        setOtpError("Masukkan 6 digit kode OTP");
+        return;
+      }
+      setOtpError("");
+      setServerError("");
+      setIsVerifyingOtp(true);
+      try {
+        const data = await verifyResetOtp(email, otpCode);
+        setResetToken(data.reset_token);
+        setStep("password");
+      } catch (err) {
+        const detail =
+          err instanceof ApiError && err.fieldErrors
+          ? Object.values(err.fieldErrors).flat()[0]
+          : undefined;
+        setOtpError(
+          detail ||
+            (err instanceof ApiError ? err.message : "Tidak bisa terhubung ke server. Coba lagi"),
+        );
+      } finally {
+        setIsVerifyingOtp(false);
+      }
+    };
 
   const backToOtp = () => {
     setServerError("");
@@ -59,14 +77,17 @@ export function useResetPasswordForm() {
       try {
         await resetPassword({
           email,
-          otp: otpCode,
+          reset_token: resetToken,
           password: values.password,
           password_confirmation: values.confirmPassword,
         });
         setIsDone(true);
       } catch (err) {
         if (err instanceof ApiError && (err.status === 422 || err.status === 400)) {
-          const message = err.message || "Kode OTP tidak valid atau sudah kedaluwarsa.";
+          const detail = err.fieldErrors
+            ? Object.values(err.fieldErrors).flat()[0]
+            : undefined;
+          const message = detail || err.message || "Kode OTP tidak valid atau sudah kedaluwarsa.";
           if (/otp|kode|kedaluwarsa|kadaluarsa/i.test(message)) {
             setOtpError(message);
             setStep("otp");
@@ -100,6 +121,7 @@ export function useResetPasswordForm() {
     email,
     step,
     digits,
+    isVerifyingOtp,
     changeDigits,
     otpError,
     isOtpComplete,

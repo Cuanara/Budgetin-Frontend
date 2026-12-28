@@ -23,6 +23,7 @@ export default function ResetPasswordForm() {
     submit,
     isSubmitting,
     serverError,
+    isVerifyingOtp,
     isDone,
     hasEmail,
     isResending,
@@ -65,12 +66,12 @@ export default function ResetPasswordForm() {
         </p>
 
         <div className="mt-6">
-          <OtpInput digits={digits} onChange={changeDigits} invalid={!!otpError} disabled={isResending} />
+          <OtpInput digits={digits} onChange={changeDigits} invalid={!!otpError} disabled={isResending || isVerifyingOtp } />
           {otpError && <p className="mt-3 text-center text-xs text-danger">{otpError}</p>}
         </div>
 
         <div className="mt-6">
-          <Button type="button" onClick={confirmOtpStep} disabled={!isOtpComplete}>
+          <Button type="button" onClick={confirmOtpStep} disabled={!isOtpComplete} loading={isVerifyingOtp}>
             Verifikasi
           </Button>
         </div>

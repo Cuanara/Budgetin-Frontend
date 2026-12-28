@@ -71,9 +71,14 @@ export async function resendOtp(email: string): Promise<void> {
 
 // ---- MOCK di bawah ini tetap, belum ada endpoint BE-nya ----
 
+export type VerifyResetOtpData = {
+  reset_token: string
+  expires_in: number
+}
+
 export type ResetPasswordPayload = {
   email: string
-  otp: string
+  reset_token: string
   password: string
   password_confirmation: string
 }
@@ -86,10 +91,19 @@ export async function forgotPassword(email: string): Promise<void> {
   })
 }
 
+export async function verifyResetOtp(email: string, otp: string): Promise<VerifyResetOtpData> {
+  const { data } = await apiClient<VerifyResetOtpData>
+  (API_PATHS.verifyResetOtp, {
+    method: 'POST',
+    body: JSON.stringify({ email, otp }),
+  })
+  return data
+}
+
 // MOCK: nanti ganti ke endpoint reset password dari BE
 export async function resetPassword(payload: ResetPasswordPayload): Promise<void> {
   await apiClient<null>(API_PATHS.resetPassword, {
     method: 'POST',
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   })
 }
