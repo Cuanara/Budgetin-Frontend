@@ -49,10 +49,7 @@ interface BudgetAllocationLite {
 
 export const TransactionService = {
   async getCategories(signal?: AbortSignal): Promise<ApiCategory[]> {
-    const res = await apiClient<{ allocations?: BudgetAllocationLite[] }>(
-      API_PATHS.budgets,
-      { signal },
-    );
+    const res = await apiClient<{ allocations?: BudgetAllocationLite[] }>(API_PATHS.budgets, { signal });
 
     const seen = new Set<string>();
     const categories: ApiCategory[] = [];
@@ -67,63 +64,56 @@ export const TransactionService = {
       categories.push({
         id: allocation.category_id,
         name: allocation.name,
-        type: 'expense',
+        type: "expense",
       });
     }
 
     return categories;
   },
 
-  async getTransactions(
-    categories: ApiCategory[] = [],
-    signal?: AbortSignal,
-  ): Promise<Transaction[]> {
-    const res = await apiClient<
-      ApiTransaction[] | { data: ApiTransaction[] }
-    >(`${API_PATHS.transactions}?per_page=100`, { signal });
+  async getTransactions(categories: ApiCategory[] = [], signal?: AbortSignal): Promise<Transaction[]> {
+    const res = await apiClient<ApiTransaction[] | { data: ApiTransaction[] }>(`${API_PATHS.transactions}?per_page=100`, { signal });
 
     const rows = Array.isArray(res.data) ? res.data : res.data.data;
 
     return rows.map((transaction) => toTransaction(transaction, categories));
   },
 
-  async createTransaction(
-    payload: CreateTransactionDto,
-    categories: ApiCategory[],
-  ): Promise<Transaction> {
-    const isIncome = payload.type === 'income';
+  async createTransaction(payload: CreateTransactionDto, categories: ApiCategory[]): Promise<Transaction> {
+    const isIncome = payload.type === "income";
+    const isSavings = payload.source.toLowerCase() === "tabungan" || Boolean(payload.savingsGoalId);
+    const apiSource = isSavings ? "savings" : "budget";
 
-    const byName = categories.find(
-      (category) =>
-        category.name.toLowerCase() === payload.category.toLowerCase(),
-    );
+    const byName = categories.find((category) => category.name.toLowerCase() === payload.category.toLowerCase());
 
-    // Backend masih mewajibkan category_id untuk pemasukan.
     const category = byName ?? (isIncome ? categories[0] : undefined);
 
-    if (!category) {
+    if (apiSource === "budget" && !category) {
       throw new Error(
         isIncome
-          ? 'Buat minimal satu kategori di halaman Budget dulu, lalu catat pemasukannya.'
+          ? "Buat minimal satu kategori di halaman Budget dulu, lalu catat pemasukannya."
           : `Kategori "${payload.category}" belum ada di akunmu.`,
       );
     }
 
+    if (apiSource === "savings" && !payload.savingsGoalId) {
+      throw new Error("Pilih target tabungan terlebih dahulu.");
+    }
+
     const body = {
-      category_id: category.id,
+      source: apiSource,
       type: payload.type,
       amount: payload.amount,
       transaction_date: payload.date,
       description: payload.title,
+      ...(apiSource === "budget" && category ? { category_id: category.id } : {}),
+      ...(apiSource === "savings" && payload.savingsGoalId ? { savings_goal_id: payload.savingsGoalId } : {}),
       ...(payload.notes ? { notes: payload.notes } : {}),
-      ...(payload.savingsGoalId
-        ? { savings_goal_id: payload.savingsGoalId }
-        : {}),
       ...(payload.wishlistId ? { wishlist_id: payload.wishlistId } : {}),
     };
 
     const res = await apiClient<ApiTransaction>(API_PATHS.transactions, {
-      method: 'POST',
+      method: "POST",
       body: JSON.stringify(body),
     });
 
