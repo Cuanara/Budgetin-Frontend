@@ -1,87 +1,88 @@
-import { useEffect, useRef, useState } from 'react'
-import { Camera } from 'lucide-react'
-import Modal from '../../../components/ui/Modal'
+import { useEffect, useRef, useState } from "react";
+import { Camera } from "lucide-react";
+import Modal from "../../../components/ui/Modal";
 
 interface Props {
-  open: boolean
-  onClose: () => void
-  onCapture: (file: File) => void
+  open: boolean;
+  onClose: () => void;
+  onCapture: (file: File) => void;
 }
 
 const CameraModal = ({ open, onClose, onCapture }: Props) => {
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const streamRef = useRef<MediaStream | null>(null)
-  const [error, setError] = useState('')
-  const [ready, setReady] = useState(false)
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const [error, setError] = useState("");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (!open) return
+    if (!open) return;
 
-    let cancelled = false
-    setError('')
-    setReady(false)
+    let cancelled = false;
 
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setError('Browser tidak mendukung akses kamera.')
-      return
-    }
+    const requestCamera = navigator.mediaDevices?.getUserMedia
+      ? navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
+      : Promise.reject(new Error("unsupported"));
 
-    navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: 'user' }, audio: false })
+    requestCamera
       .then((stream) => {
         if (cancelled) {
-          stream.getTracks().forEach((track) => track.stop())
-          return
+          stream.getTracks().forEach((track) => track.stop());
+          return;
         }
-        streamRef.current = stream
+        streamRef.current = stream;
         if (videoRef.current) {
-          videoRef.current.srcObject = stream
+          videoRef.current.srcObject = stream;
         }
       })
-      .catch(() => {
-        if (!cancelled) {
-          setError('Kamera tidak bisa diakses. Pastikan izin kamera sudah diaktifkan.')
-        }
-      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        const message =
+          err instanceof Error && err.message === "unsupported"
+            ? "Browser tidak mendukung akses kamera."
+            : "Kamera tidak bisa diakses. Pastikan izin kamera sudah diaktifkan.";
+        setError(message);
+      });
 
     return () => {
-      cancelled = true
-      streamRef.current?.getTracks().forEach((track) => track.stop())
-      streamRef.current = null
-    }
-  }, [open])
+      cancelled = true;
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    };
+  }, [open]);
+
+  const handleClose = () => {
+    setError("");
+    setReady(false);
+    onClose();
+  };
 
   const handleCapture = () => {
-    const video = videoRef.current
-    if (!video || !ready) return
+    const video = videoRef.current;
+    if (!video || !ready) return;
 
-    const canvas = document.createElement('canvas')
-    canvas.width = video.videoWidth
-    canvas.height = video.videoHeight
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
 
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
-    ctx.drawImage(video, 0, 0)
+    ctx.drawImage(video, 0, 0);
     canvas.toBlob(
       (blob) => {
-        if (!blob) return
-        const file = new File([blob], 'camera-photo.jpg', { type: 'image/jpeg' })
-        onCapture(file)
+        if (!blob) return;
+        const file = new File([blob], "camera-photo.jpg", { type: "image/jpeg" });
+        setError("");
+        setReady(false);
+        onCapture(file);
       },
-      'image/jpeg',
+      "image/jpeg",
       0.9,
-    )
-  }
+    );
+  };
 
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      labelledBy="camera-modal-title"
-      size="md"
-      contentClassName="!rounded-[28px] !p-6"
-    >
+    <Modal open={open} onClose={handleClose} labelledBy="camera-modal-title" size="md" contentClassName="!rounded-[28px] !p-6">
       <h2 id="camera-modal-title" className="text-xl font-semibold text-gray-900">
         Ambil Foto
       </h2>
@@ -104,7 +105,7 @@ const CameraModal = ({ open, onClose, onCapture }: Props) => {
       <div className="mt-5 flex items-center justify-end gap-3">
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleClose}
           className="cursor-pointer rounded-full px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-100"
         >
           Batal
@@ -122,7 +123,7 @@ const CameraModal = ({ open, onClose, onCapture }: Props) => {
         )}
       </div>
     </Modal>
-  )
-}
+  );
+};
 
-export default CameraModal
+export default CameraModal;
