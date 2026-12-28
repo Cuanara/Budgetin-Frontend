@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Pencil } from 'lucide-react'
 import PhotoSourceModal from './PhotoSourceModal'
+import CameraModal from './CameraModal'
 
 interface ProfileCardProps {
   name: string
@@ -24,6 +25,7 @@ export const ProfileCard = ({
   const [isEditing, setIsEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const [saving, setSaving] = useState(false)
+  const [cameraOpen, setCameraOpen] = useState(false)
   const [photoError, setPhotoError] = useState('')
   const [sourceOpen, setSourceOpen] = useState(false)
   const galleryRef = useRef<HTMLInputElement>(null)
@@ -76,8 +78,18 @@ export const ProfileCard = ({
 
   const takePhoto = () => {
     setSourceOpen(false)
-    cameraRef.current?.click()
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      cameraRef.current?.click()
+      return 
+    }
+    setCameraOpen(true)
   }
+
+  const handleCameraCapture = (file: File) => {
+    setPhotoError('')
+    onPhotoChange(file)
+    setCameraOpen(false)
+  } 
 
   return (
     <section className="flex h-full flex-col items-center rounded-3xl bg-white p-6 text-center shadow-sm">
@@ -186,6 +198,12 @@ export const ProfileCard = ({
         onClose={() => setSourceOpen(false)}
         onTakePhoto={takePhoto}
         onPickGallery={pickGallery}
+      />
+
+      <CameraModal 
+        open={cameraOpen}
+        onClose={() => setCameraOpen(false)}
+        onCapture={handleCameraCapture}
       />
     </section>
   )
