@@ -8,7 +8,6 @@ import SavingsWishlistDropdown from './SavingsWishlistDropdown'
 
 interface Props {
   goals: SavingsGoal[]
-  activeCount: number
   wishlistItems: WishlistItem[]
   wishlistOpen: boolean
   onToggleWishlist: () => void
@@ -16,7 +15,6 @@ interface Props {
 
 const SavingsGoalList = ({
   goals,
-  activeCount,
   wishlistItems,
   wishlistOpen,
   onToggleWishlist,
@@ -24,15 +22,12 @@ const SavingsGoalList = ({
   <section className="rounded-3xl bg-white p-6 shadow-sm">
     <div className="flex items-baseline justify-between border-b border-gray-100 pb-3">
       <h2 className="text-lg font-medium text-gray-900">Target tabungan</h2>
-      <div className="flex items-baseline gap-4">
-        <span className="text-xs text-gray-500">{activeCount} target aktif</span>
-        <Link
-          to="/savings/all"
-          className="text-xs font-medium text-[#0B3B24] hover:underline"
-        >
-          Lihat semua
-        </Link>
-      </div>
+      <Link
+        to="/savings/all"
+        className="text-xs font-medium text-[#0B3B24] hover:underline"
+      >
+        Lihat semua
+      </Link>
     </div>
 
     <ul>

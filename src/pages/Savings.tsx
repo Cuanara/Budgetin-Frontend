@@ -13,8 +13,6 @@ const Savings = () => {
   const {
     goals,
     total,
-    monthlyGain,
-    walletBalance,
     reachedCount,
     reachedPercent,
     activeCount,
@@ -31,19 +29,19 @@ const Savings = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Tabungan"
-        action={
-          <button
-            type="button"
-            onClick={openAddTarget}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0B3B24] px-5 py-3 text-sm font-medium text-white shadow-md transition hover:bg-[#0F4A2E]"
-          >
-            <Plus size={16} aria-hidden="true" />
-            Tambah Target
-          </button>
-        }
-      />
+      <PageHeader title="Tabungan" />
+
+      {/* Tombol di bawah notifikasi, rata kanan (HP: selebar layar) */}
+      <div className="flex sm:justify-end">
+        <button
+          type="button"
+          onClick={openAddTarget}
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0B3B24] px-5 py-2.5 text-sm font-medium text-white shadow-md transition hover:bg-[#0F4A2E] sm:w-auto"
+        >
+          <Plus size={16} aria-hidden="true" />
+          Tambah target
+        </button>
+      </div>
 
       {!loaded ? (
         <SavingsSkeleton />
@@ -51,8 +49,7 @@ const Savings = () => {
         <>
           <SavingsSummary
             total={total}
-            monthlyGain={monthlyGain}
-            walletBalance={walletBalance}
+            activeCount={activeCount}
             reachedCount={reachedCount}
             goalCount={goals.length}
             reachedPercent={reachedPercent}
@@ -60,7 +57,6 @@ const Savings = () => {
 
           <SavingsGoalList
             goals={goals}
-            activeCount={activeCount}
             wishlistItems={wishlistItems}
             wishlistOpen={wishlistOpen}
             onToggleWishlist={toggleWishlist}

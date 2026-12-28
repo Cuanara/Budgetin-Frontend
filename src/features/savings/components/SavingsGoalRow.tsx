@@ -32,9 +32,9 @@ const SavingsGoalRow = ({ goal }: Props) => {
         {hasTarget && (
           <>
             <span className="flex items-center gap-3">
-              <span className="block h-2 flex-1 rounded-full bg-gray-100">
+              <span className="block h-1.5 flex-1 rounded-full bg-gray-300">
                 <span
-                  className="block h-full rounded-full bg-emerald-500"
+                  className="block h-full rounded-full bg-[#0F4A2E]"
                   style={{ width: `${percent}%` }}
                 />
               </span>
