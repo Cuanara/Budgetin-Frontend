@@ -4,6 +4,8 @@ export const API_PATHS = {
   register: '/register',
   verifyOtp: '/verify-otp',
   resendOtp: '/resend-otp',
+  forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password',
   refresh: '/refresh',
   logout: '/logout',
   me: '/me',
@@ -29,6 +31,8 @@ export const NO_REFRESH_PATHS: string[] = [
   API_PATHS.register,
   API_PATHS.verifyOtp,
   API_PATHS.resendOtp,
+  API_PATHS.forgotPassword,
+  API_PATHS.resetPassword,
   API_PATHS.refresh,
   API_PATHS.logout,
 ]
