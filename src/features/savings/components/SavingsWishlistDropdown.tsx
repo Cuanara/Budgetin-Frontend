@@ -25,7 +25,7 @@ const SavingsWishlistDropdown = ({ items }: Props) => {
         const link = normalizeLink(item.link ?? '')
 
         return (
-          <li key={item.id} className="rounded-2xl bg-[#E8F4EC] px-5 py-4">
+          <li key={item.id} className="rounded-2xl bg-[#E8F4EC] px-4 py-4 sm:px-5">
             {isReady(item) ? (
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                 <div className="min-w-0 flex-1 basis-40">
@@ -49,7 +49,7 @@ const SavingsWishlistDropdown = ({ items }: Props) => {
                 )}
               </div>
             ) : (
-              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto_auto] items-center gap-4 max-sm:grid-cols-1">
+              <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto_auto] items-center gap-2 sm:gap-4">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-gray-900">{item.name}</p>
                   <p className="text-xs text-gray-600">
@@ -64,7 +64,7 @@ const SavingsWishlistDropdown = ({ items }: Props) => {
                     style={{ width: `${percent}%` }}
                   />
                 </div>
-                <span className="w-10 text-right text-xs font-medium text-gray-900">
+                <span className="w-9 text-right text-xs font-medium text-gray-900 sm:w-10">
                   {percent}%
                 </span>
                 <span className="text-xs text-gray-500">Berjalan</span>
