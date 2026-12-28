@@ -2,8 +2,7 @@ import { formatRupiah } from '../../../utils/format'
 
 interface Props {
   total: number
-  monthlyGain: number
-  walletBalance: number
+  activeCount: number
   reachedCount: number
   goalCount: number
   reachedPercent: number
@@ -14,35 +13,29 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
 const SavingsSummary = ({
   total,
-  monthlyGain,
-  walletBalance,
+  activeCount,
   reachedCount,
   goalCount,
   reachedPercent,
 }: Props) => {
   const offset = CIRCUMFERENCE * (1 - reachedPercent / 100)
+  // tiga angka terakhir dibuat abu-abu, sesuai desain
+  const [, main, tail = ''] =
+    formatRupiah(total).match(/^(.*?)(\.\d{3})?$/) ?? []
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.3fr_1.1fr_0.9fr]">
+    <div className="grid gap-4 lg:grid-cols-2">
       <section className="rounded-3xl bg-white p-6 shadow-sm">
         <p className="text-xs text-gray-500">Total tabungan</p>
         <p className="mt-3 text-4xl font-medium text-gray-900">
-          {formatRupiah(total)}
+          {main}
+          <span className="text-gray-400">{tail}</span>
         </p>
-        <p className="mt-3 flex items-center gap-2 text-xs text-gray-500">
-          <span className="rounded-full bg-emerald-100 px-2.5 py-1 font-medium text-emerald-800">
-            +{formatRupiah(monthlyGain)}
+        <p className="mt-3">
+          <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800">
+            {activeCount} target aktif
           </span>
-          bulan ini
         </p>
-      </section>
-
-      <section className="rounded-3xl bg-white p-6 shadow-sm">
-        <p className="text-xs text-gray-500">Saldo dompet</p>
-        <p className="mt-3 text-4xl font-medium text-gray-900">
-          {formatRupiah(walletBalance)}
-        </p>
-        <p className="mt-3 text-xs text-gray-500">Tersedia untuk setoran</p>
       </section>
 
       <section className="flex items-center gap-5 rounded-3xl bg-white p-6 shadow-sm">
@@ -54,7 +47,7 @@ const SavingsSummary = ({
               r={RADIUS}
               fill="none"
               strokeWidth="6"
-              className="stroke-emerald-100"
+              className="stroke-gray-300"
             />
             <circle
               cx="30"
