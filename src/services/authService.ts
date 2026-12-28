@@ -6,8 +6,6 @@ import { ApiError, apiClient } from './apiClient'
 
 export class EmailNotVerifiedError extends Error {}
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-
 const toUser = (u: ApiUser): User => ({ id: u.id, name: u.name, email: u.email })
 
 async function fetchSession(accessToken: string): Promise<AuthResponse> {
@@ -75,21 +73,23 @@ export async function resendOtp(email: string): Promise<void> {
 
 export type ResetPasswordPayload = {
   email: string
-  token: string
+  otp: string
   password: string
   password_confirmation: string
 }
 
 // MOCK: nanti ganti ke endpoint forgot password dari BE
 export async function forgotPassword(email: string): Promise<void> {
-  await sleep(800)
-  if (!email) throw new Error('Email tidak ditemukan')
+  await apiClient<null>(API_PATHS.forgotPassword, {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  })
 }
 
 // MOCK: nanti ganti ke endpoint reset password dari BE
 export async function resetPassword(payload: ResetPasswordPayload): Promise<void> {
-  await sleep(800)
-  if (!payload.token || !payload.email) {
-    throw new ApiError(422, 'Tautan tidak valid')
-  }
+  await apiClient<null>(API_PATHS.resetPassword, {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
 }
