@@ -70,8 +70,8 @@ export default function OtpInput({ digits, onChange, invalid, disabled }: Props)
           aria-label={`Digit ${i + 1}`}
           autoFocus={i === 0}
           className={clsx(
-            'size-10 rounded-xl border sm:size-12 bg-white text-center text-lg font-semibold outline-none transition',
-            'bg-gray-50 focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20',
+            'h-12 w-full min-w-0 max-w-12 rounded-xl border bg-white sm:h-14 text-center text-lg font-semibold outline-none transition',
+            'focus:border-primary focus:ring-2 focus:ring-primary/20',
             invalid ? 'border-danger' : 'border-line',
           )}
         />

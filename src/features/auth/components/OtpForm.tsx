@@ -1,4 +1,4 @@
-import { MailCheck } from 'lucide-react'
+import { Mail } from 'lucide-react'
 import { Navigate } from 'react-router-dom'
 import Button from '../../../components/ui/Button'
 import { useOtpForm } from '../hooks/useOtpForm'
@@ -27,9 +27,9 @@ export default function OtpForm() {
   if (!email) return <Navigate to="/register" replace />
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col sm:flex-none sm:rounded-3xl sm:bg-white sm:p-8 sm:shadow-xl">
-      <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-emerald-50 text-primary">
-        <MailCheck className="size-6" />
+    <div className="mx-auto flex w-full max-w-md flex-col rounded-3xl bg-white p-5 shadow-xl sm:p-9">
+      <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-emerald-100 text-primary">
+        <Mail className="size-6" />
       </div>
 
       <h2 className="mt-4 text-center text-2xl font-extrabold text-primary">Cek email kamu</h2>
@@ -48,7 +48,7 @@ export default function OtpForm() {
         {error && <p className="mt-3 text-center text-xs text-danger">{error}</p>}
       </div>
 
-      <div className="mt-6">
+      <div className="mt-8 [&_button:disabled]:bg-[#9FB3AB] [&_button:disabled]:opacity-100">
         <Button type="button" onClick={submit} disabled={!isComplete} loading={isSubmitting}>
           Verifikasi
         </Button>
@@ -70,13 +70,13 @@ export default function OtpForm() {
           type="button"
           onClick={resend}
           disabled={!canResend || isResending}
-          className="mt-3 text-xs font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:no-underline"
+          className="mt-3 text-xs font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:font-medium disabled:text-muted disabled:no-underline"
         >
           Kirim ulang
         </button>
       </div>
 
-      <p className="mt-8 border-t border-line pt-4 text-center text-[11px] leading-relaxed text-muted max-sm:mt-auto">
+      <p className="mt-5 border-t border-line pt-4 text-center text-[11px] leading-relaxed text-muted">
         Kode berlaku {OTP_VALID_MINUTES} menit. Jangan bagikan kode ini ke siapa pun,
         termasuk ke tim Budgetin.
       </p>
