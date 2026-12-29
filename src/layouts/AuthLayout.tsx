@@ -14,11 +14,11 @@ export default function AuthLayout({ children, reverse = false }: Props) {
       <AuthHero className={clsx('hidden lg:flex', reverse && 'lg:order-2')} />
       <main
         className={clsx(
-          'flex flex-col items-center justify-center bg-white px-6 py-8 sm:px-10 lg:overflow-y-auto',
+          'flex flex-col bg-white px-6 py-8 sm:px-10 lg:overflow-y-auto [@media(max-height:700px)]:py-4',
           reverse ? `${AUTH_GLOW_LEFT} lg:order-1` : AUTH_GLOW_RIGHT,
         )}
       >
-        <div className="w-full max-w-sm">
+        <div className="m-auto w-full max-w-sm">
           <img
             src="/images/logo-dark.png"
             alt="Budgetin"

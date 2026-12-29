@@ -15,14 +15,14 @@ export default function AuthHero({ className }: { className?: string }) {
 
       {/* Teks */}
       <div className="relative z-10 px-[8%] pt-[4vh]">
-        <img src="/images/logo.png" alt="Budgetin" className="h-10 w-auto xl:h-14" />
+        <img src="/images/logo.png" alt="Budgetin" className="h-10 w-auto xl:h-14 [@media(max-height:700px)]:h-9" />
 
-        <h1 className="mt-[3vh] text-3xl font-extrabold leading-[1.1] xl:text-5xl">
+        <h1 className="mt-[3vh] text-3xl font-extrabold leading-[1.1] xl:text-5xl [@media(max-height:700px)]:text-3xl">
           Duit rapi,
           <br />
           <span className="text-mint">wishlist kebeli.</span>
         </h1>
-        <p className="mt-3 max-w-md text-xs leading-relaxed text-white/90 xl:text-sm">
+        <p className="mt-3 max-w-md text-xs leading-relaxed text-white/90 xl:text-sm [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:text-xs">
           Catat pemasukan dan pengeluaran, atur budget bulanan, dan tahan belanja
           impulsif lewat wishlist.
         </p>

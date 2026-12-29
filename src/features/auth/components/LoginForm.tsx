@@ -22,15 +22,15 @@ export default function LoginForm() {
 
   return (
     <div>
-      <h2 className="text-center text-2xl font-extrabold sm:text-3xl lg:text-left lg:text-4xl">
+      <h2 className="text-center text-2xl font-extrabold sm:text-3xl lg:text-left lg:text-4xl [@media(max-height:700px)]:text-2xl">
         Masuk ke Budgetin
       </h2>
-      <p className="mt-2 text-center text-xs text-muted sm:text-sm lg:text-left">
+      <p className="mt-2 text-center text-xs text-muted sm:text-sm lg:text-left [@media(max-height:700px)]:mt-1">
         Selamat datang lagi! Yuk cek dompetmu.
       </p>
 
-      <div className="mt-6 space-y-5 sm:mt-8">
-        <form onSubmit={submit} noValidate className="space-y-5">
+      <div className="mt-6 space-y-5 sm:mt-8 [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:space-y-3 [@media(max-height:700px)]:[&_input:not([type=checkbox])]:h-10 [@media(max-height:700px)]:[&_button[type=submit]]:h-10 [@media(max-height:700px)]:[&_button[aria-hidden]]:h-10">
+        <form onSubmit={submit} noValidate className="space-y-5 [@media(max-height:700px)]:space-y-3">
           {serverError && <Alert message={serverError} />}
 
           <Input
@@ -98,7 +98,7 @@ export default function LoginForm() {
         </div>
       </div>
 
-      <p className="mt-6 text-center text-sm text-muted">
+      <p className="mt-6 text-center text-sm text-muted [@media(max-height:700px)]:mt-3">
         Belum punya akun?{' '}
         <Link to="/register" className="font-semibold text-primary hover:underline">
           Daftar
