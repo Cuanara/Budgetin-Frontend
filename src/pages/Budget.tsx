@@ -63,10 +63,14 @@ const Budget = () => {
     <div className="flex flex-col gap-6">
       <PageHeader title="Budget" />
 
-      <IncomeCard
-        income={income}
-        onAddCategory={() => setIsAddOpen(true)}
-      />
+      {/* Tombol di bawah notifikasi, rata kanan (HP: selebar layar) */}
+      <div className="flex flex-col sm:flex-row sm:justify-end">
+        <Button type="button" fullWidth={false} onClick={() => setIsAddOpen(true)}>
+          + Tambah Kategori
+        </Button>
+      </div>
+
+      <IncomeCard income={income} />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:grid-rows-[repeat(2,minmax(9.25rem,auto))] lg:auto-rows-[minmax(9.25rem,auto)]">
         <AllocationChart
