@@ -20,9 +20,9 @@ export default function AuthLayout({ children, reverse = false }: Props) {
       >
         <div className="m-auto w-full max-w-sm">
           <img
-            src="/images/logo-dark.png"
+            src="/images/responsive.png"
             alt="Budgetin"
-            className="mx-auto mb-6 h-14 w-auto lg:hidden"
+            className="mx-auto mb-2 h-20 w-auto lg:hidden"
           />
           {children}
         </div>
