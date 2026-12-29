@@ -1,4 +1,4 @@
-import { Clock, Heart, Home, PieChart, WalletMinimal } from 'lucide-react'
+import { Clock, Heart, Home, PieChart } from 'lucide-react'
 import { SavingsIcon } from '../components/icons'
 import type { NavItem } from '../types/navigation'
 
