@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, CircleAlert } from 'lucide-react'
+import { ChevronDown, CircleAlert, Minus, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
@@ -106,10 +106,7 @@ const WishlistForm = ({ open, onClose, onSubmit }: Props) => {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]" onClick={onClose}>
       <form
         role="dialog"
         aria-modal="true"
@@ -136,13 +133,7 @@ const WishlistForm = ({ open, onClose, onSubmit }: Props) => {
         <label className={labelClass} htmlFor="wl-link">
           Link pembelian ( Opsional )
         </label>
-        <input
-          id="wl-link"
-          className={`${inputClass} mb-3`}
-          value={link}
-          onChange={(e) => setLink(e.target.value)}
-          placeholder="tokopedia.com/..."
-        />
+        <input id="wl-link" className={`${inputClass} mb-3`} value={link} onChange={(e) => setLink(e.target.value)} placeholder="tokopedia.com/..." />
 
         <label className={labelClass} htmlFor="wl-price">
           Target Budget <Required />
@@ -154,9 +145,7 @@ const WishlistForm = ({ open, onClose, onSubmit }: Props) => {
             inputMode="numeric"
             className="w-full bg-transparent text-lg font-semibold text-[#0F1F17] outline-none placeholder:text-gray-300"
             value={formatDigits(priceDigits)}
-            onChange={(e) =>
-              setPriceDigits(e.target.value.replace(/\D/g, '').slice(0, 12))
-            }
+            onChange={(e) => setPriceDigits(e.target.value.replace(/\D/g, "").slice(0, 12))}
             placeholder="0"
           />
         </div>
@@ -171,10 +160,7 @@ const WishlistForm = ({ open, onClose, onSubmit }: Props) => {
           className="mb-1 flex w-full cursor-pointer items-center justify-between rounded-xl border border-gray-200 bg-[#F3F8F4] px-4 py-3 text-sm"
         >
           {category}
-          <ChevronDown
-            size={16}
-            className={`transition-transform ${categoryOpen ? 'rotate-180' : ''}`}
-          />
+          <ChevronDown size={16} className={`transition-transform ${categoryOpen ? "rotate-180" : ""}`} />
         </button>
         {categoryOpen && (
           <ul className="mb-1 rounded-xl border border-gray-200 bg-white p-1.5">
@@ -183,13 +169,11 @@ const WishlistForm = ({ open, onClose, onSubmit }: Props) => {
                 <button
                   type="button"
                   onClick={() => {
-                    setCategory(option)
-                    setCategoryOpen(false)
+                    setCategory(option);
+                    setCategoryOpen(false);
                   }}
                   className={`w-full cursor-pointer rounded-lg px-3 py-2 text-left text-xs ${
-                    option === category
-                      ? 'bg-emerald-100 font-medium text-gray-900'
-                      : 'text-gray-600 hover:bg-emerald-50'
+                    option === category ? "bg-emerald-100 font-medium text-gray-900" : "text-gray-600 hover:bg-emerald-50"
                   }`}
                 >
                   {option}
@@ -207,8 +191,8 @@ const WishlistForm = ({ open, onClose, onSubmit }: Props) => {
               type="button"
               className={chipClass(!isCustom && delayDays === days)}
               onClick={() => {
-                setIsCustom(false)
-                setDelayDays(days)
+                setIsCustom(false);
+                setDelayDays(days);
               }}
             >
               {days} hari
@@ -216,53 +200,46 @@ const WishlistForm = ({ open, onClose, onSubmit }: Props) => {
           ))}
 
           {isCustom ? (
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0B3B24] py-1.5 pl-4 pr-3 text-white">
-              <input
-                type="number"
-                min={1}
-                value={customDays}
-                onChange={(e) => setCustomDays(e.target.value)}
-                aria-label="Jumlah hari masa tunda"
-                className="w-7 bg-transparent text-center text-xs font-medium outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-              />
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0B3B24] px-3 py-2 text-white">
+              <button
+                type="button"
+                onClick={() => stepDays(-1)}
+                aria-label="Kurangi satu hari"
+                className="cursor-pointer rounded-full p-0.5 transition-colors hover:bg-white/15"
+              >
+                <Minus size={14} aria-hidden="true" />
+              </button>
 
-              <span className="flex flex-col">
-                <button
-                  type="button"
-                  onClick={() => stepDays(1)}
-                  aria-label="Tambah satu hari"
-                  className="cursor-pointer leading-none hover:text-emerald-200"
-                >
-                  <ChevronUp size={10} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => stepDays(-1)}
-                  aria-label="Kurangi satu hari"
-                  className="cursor-pointer leading-none hover:text-emerald-200"
-                >
-                  <ChevronDown size={10} />
-                </button>
-              </span>
+              <div className="inline-flex items-center gap-0.5">
+                <input
+                  type="number"
+                  min={1}
+                  value={customDays}
+                  onChange={(e) => setCustomDays(e.target.value)}
+                  aria-label="Jumlah hari masa tunda"
+                  className="w-4 bg-transparent text-center text-xs font-medium outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                />
+                <span className='text-xs font-medium'>Hari</span>
+              </div>
 
-              <span className="text-xs font-medium">Hari</span>
+              <button
+                type='button'
+                onClick={() => stepDays(1)}
+                aria-label='Tambah satu hari'
+                className='cursor-pointer rounded-full p-0.5 transition-colors hover:bg-white/15'
+              >
+                <Plus size={14} aria-hidden='true' />
+              </button>
             </div>
           ) : (
-            <button
-              type="button"
-              className={chipClass(false)}
-              onClick={() => setIsCustom(true)}
-            >
+            <button type="button" className={chipClass(false)} onClick={() => setIsCustom(true)}>
               Lainnya
             </button>
           )}
         </div>
 
         {daysTooShort && (
-          <p
-            role="alert"
-            className="mt-2 flex items-center gap-1.5 text-[11px] text-red-500"
-          >
+          <p role="alert" className="mt-2 flex items-center gap-1.5 text-[11px] text-red-500">
             <CircleAlert size={13} />
             Masa Tunda minimal {MIN_DELAY_DAYS} Hari!
           </p>
@@ -273,14 +250,12 @@ const WishlistForm = ({ open, onClose, onSubmit }: Props) => {
           disabled={!canSubmit || submitting}
           className="mt-4 w-full cursor-pointer rounded-full bg-[#0B3B24] py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {submitting ? 'Menyimpan...' : 'Simpan wishlist'}
+          {submitting ? "Menyimpan..." : "Simpan wishlist"}
         </button>
-        <p className="mt-3 text-[11px] leading-relaxed text-gray-600">
-          Wishlist disimpan dulu. Notifikasi baru muncul saat masa tunda berakhir.
-        </p>
+        <p className="mt-3 text-[11px] leading-relaxed text-gray-600">Wishlist disimpan dulu. Notifikasi baru muncul saat masa tunda berakhir.</p>
       </form>
     </div>
-  )
+  );
 }
 
 export default WishlistForm
