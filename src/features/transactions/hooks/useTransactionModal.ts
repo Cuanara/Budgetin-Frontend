@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { SavingsService } from '../../../services/savings.service';
 import { useBalanceStore } from '../../../stores/balanceStore';
 import { useBudgetStore } from '../../../stores/useBudgetStore';
 import { useSavingsStore } from '../../../stores/savingsStore';
@@ -239,8 +238,12 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
     let selectedGoalId: string | undefined;
     let selectedWishlistId: string | undefined;
 
-    if (isIncome && category === 'Tabungan') {
-      if (subCategory === WISHLIST_OPTION) {
+    const usesSavingsGoal =
+      (isIncome && category === 'Tabungan') ||
+      (!isIncome && source === 'Tabungan');
+
+    if (usesSavingsGoal) {
+      if (isIncome && subCategory === WISHLIST_OPTION) {
         // tidak perlu memilih: masuk otomatis ke wishlist yang paling mendesak
         if (!wishlistTarget) {
           next.savings = 'Belum ada wishlist aktif. Buat wishlist dulu.';
@@ -286,8 +289,7 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
         title: title.trim(),
         category,
         source: isIncome ? category : source,
-        subCategory:
-          isIncome && category === 'Tabungan' ? subCategory : undefined,
+        subCategory: usesSavingsGoal ? subCategory : undefined,
         savingsGoalId: selectedGoalId,
         wishlistId: selectedWishlistId,
         date,
@@ -296,7 +298,7 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
 
       setResult(summary);
 
-      if (isIncome && category === 'Tabungan') {
+      if (usesSavingsGoal) {
         void fetchSavingsGoals();
       }
       if (selectedWishlistId) {
