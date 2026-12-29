@@ -59,10 +59,10 @@ export const BudgetIcon: React.FC<IconProps> = ({ className = 'w-5 h-5' }) => (
   </svg>
 );
 
-export const SavingsIcon: React.FC<IconProps> = ({ className = 'w-5 h-5' }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-    <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.5-1 2-2.5 1.5-4 .5-6-1-6.5Z" />
-    <path d="M16 11h.01" />
+export const SavingsIcon: React.FC<IconProps> = ({ className = "w-5 h-5" }) => (
+  <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.74167" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <path d="M5.5 6.41667H16.5C18.0188 6.41667 19.25 7.64788 19.25 9.16667V15.5833C19.25 17.1021 18.0188 18.3333 16.5 18.3333H5.5C3.98122 18.3333 2.75 17.1021 2.75 15.5833V9.16667C2.75 7.64788 3.98122 6.41667 5.5 6.41667Z" />
+    <path d="M14.6667 11.9167H16.5M6.41667 6.41667V4.58333H15.5833V6.41667" />
   </svg>
 );
 
