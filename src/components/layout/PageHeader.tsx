@@ -7,7 +7,7 @@ import { NotificationBell } from '../../features/notifications/components/Notifi
 import { formatToday } from '../../utils/format'
 
 interface Props {
-  title: string
+  title: ReactNode
   action?: ReactNode // tombol aksi di kanan judul (mis. "+ Tambah transaksi")
 }
 
