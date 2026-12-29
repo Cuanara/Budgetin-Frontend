@@ -28,7 +28,7 @@ export default function RegisterForm() {
   return (
     <div>
       <h2 className="text-center text-2xl font-extrabold sm:text-3xl lg:text-left [@media(max-height:700px)]:text-2xl">Buat akun baru</h2>
-      <p className="mt-2 text-center text-xs text-muted sm:text-sm lg:text-left [@media(max-height:700px)]:mt-1">Gratis, dan cuma butuh semenit.</p>
+      <p className="mt-2 text-center text-xs text-muted sm:text-sm lg:text-left [@media(max-height:700px)]:mt-1">Gratis, cuma butuh beberapa detik.</p>
 
       <div className="mt-6 space-y-5 sm:mt-8 [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:space-y-3">
         <form onSubmit={submit} noValidate className="space-y-5 [@media(max-height:700px)]:space-y-2.5">
