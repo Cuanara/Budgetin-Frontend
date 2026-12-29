@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { SavingsService } from '../../../services/savings.service';
 import { useBalanceStore } from '../../../stores/balanceStore';
 import { useBudgetStore } from '../../../stores/useBudgetStore';
 import { useSavingsStore } from '../../../stores/savingsStore';
@@ -8,6 +7,7 @@ import { useWishlistStore } from '../../../stores/wishlistStore';
 import type { TransactionType } from '../../../types/transaction';
 import type { WishlistItem } from '../../../types/wishlist';
 import { getDaysLeft } from '../../../utils/wishlist';
+import { ApiError } from '../../../services/apiClient';
 
 const EXPENSE_CATEGORIES = [
   'Makan',
@@ -238,8 +238,12 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
     let selectedGoalId: string | undefined;
     let selectedWishlistId: string | undefined;
 
-    if (isIncome && category === 'Tabungan') {
-      if (subCategory === WISHLIST_OPTION) {
+    const usesSavingsGoal =
+      (isIncome && category === 'Tabungan') ||
+      (!isIncome && source === 'Tabungan');
+
+    if (usesSavingsGoal) {
+      if (isIncome && subCategory === WISHLIST_OPTION) {
         // tidak perlu memilih: masuk otomatis ke wishlist yang paling mendesak
         if (!wishlistTarget) {
           next.savings = 'Belum ada wishlist aktif. Buat wishlist dulu.';
@@ -279,36 +283,41 @@ export const useTransactionModal = ({ onSuccess }: Params) => {
     };
 
     try {
-      // Setoran Wishlist: BE hanya mengenali wishlist_id di endpoint setoran
-      // tabungan (bukan di /transactions), jadi langsung ke sana.
-      if (selectedWishlistId && selectedGoalId) {
-        await SavingsService.deposit(selectedGoalId, amount, selectedWishlistId);
-        setResult(summary);
-        void Promise.all([fetchSavingsGoals(), fetchWishlists(), fetchBalance()]);
-        return;
-      }
-
       await addTransaction({
         type,
         amount,
         title: title.trim(),
         category,
         source: isIncome ? category : source,
-        subCategory: isIncome && category === "Tabungan" ? subCategory : undefined,
+        subCategory: usesSavingsGoal ? subCategory : undefined,
         savingsGoalId: selectedGoalId,
+        wishlistId: selectedWishlistId,
         date,
         notes: notes.trim(),
       });
 
       setResult(summary);
 
-      if (isIncome && category === "Tabungan") {
+      if (usesSavingsGoal) {
         void fetchSavingsGoals();
+      }
+      if (selectedWishlistId) {
+        void fetchWishlists();
       }
 
       void fetchTransactions();
+      void fetchBalance();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Gagal menyimpan transaksi. Coba lagi.");
+      const detail =
+        err instanceof ApiError && err.fieldErrors
+        ? Object.values(err.fieldErrors).flat()[0]
+        : undefined;
+      showToast(
+        detail ||
+          (err instanceof Error
+            ? err.message
+            : 'Gagal menyimpan transaksi. Coba lagi.'),
+      );
     } finally {
       submitting.current = false;
     }
