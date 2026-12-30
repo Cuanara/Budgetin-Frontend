@@ -23,8 +23,8 @@ const TransactionTable = ({ rows, onSelect, filtered = false }: Props) => {
   if (rows.length === 0) {
     return filtered ? (
       <TransactionEmptyState
-        title="Transaksi tidak ditemukan"
-        description="Coba gunakan kata kunci atau filter lainnya."
+        title="Tidak ada Riwayat transaksi"
+        description=""
       />
     ) : (
       <TransactionEmptyState
