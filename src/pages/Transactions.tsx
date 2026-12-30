@@ -1,6 +1,7 @@
 import { FileSpreadsheet, Search, SlidersHorizontal } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import PageHeader from '../components/layout/PageHeader'
+import Toast from '../components/ui/Toast'
 import { TransactionRowsSkeleton } from '../components/skeleton/PageSkeletons'
 import { useReportDownload } from '../features/reports/hooks/useReportDownload'
 import { resolveReportPeriod } from '../features/reports/period'
@@ -23,6 +24,8 @@ const Transactions = () => {
   const navigate = useNavigate()
   const history = useTransactionHistory()
   const showToast = useBudgetStore((s) => s.showToast)
+  const toastMessage = useBudgetStore((s) => s.toastMessage)
+  const clearToast = useBudgetStore((s) => s.clearToast)
   const { downloadExcel, downloading, error } = useReportDownload()
 
   const handleDownload = async () => {
@@ -181,6 +184,10 @@ const Transactions = () => {
         onReset={history.resetFilter}
         onClose={history.closeFilter}
       />
+
+      {toastMessage && (
+        <Toast message={toastMessage} onClose={clearToast} />
+      )}
     </div>
   )
 }

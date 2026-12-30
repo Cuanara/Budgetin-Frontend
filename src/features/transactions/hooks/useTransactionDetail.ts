@@ -24,11 +24,18 @@ export const useTransactionDetail = () => {
     void fetchTransactions().finally(() => setLoading(false))
   }, [loading, fetchTransactions])
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!id) return
-    removeTransaction(id)
-    showToast('Transaksi berhasil dihapus')
-    navigate('/transactions', { replace: true })
+    try {
+      await removeTransaction(id)
+      showToast('Transaksi berhasil dihapus!')
+      navigate('/transactions', { replace: true })
+    } catch (err) {
+      setConfirmOpen(false)
+      showToast(
+        err instanceof Error ? err.message : 'Gagal menghapus transaksi. Coba lagi.',
+      )
+    }
   }
 
   return {

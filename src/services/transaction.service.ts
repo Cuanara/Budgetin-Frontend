@@ -120,6 +120,12 @@ export const TransactionService = {
     return toTransaction(res.data, categories);
   },
 
+  async deleteTransaction(id: string): Promise<void> {
+    await apiClient<null> (`${API_PATHS.transactions}/${id}`, {
+      method: 'DELETE',
+    });
+  },
+
   calculateDailyAverage(totalSpent: number, days: number): number {
     const validDays = days > 0 ? days : 1;
 
