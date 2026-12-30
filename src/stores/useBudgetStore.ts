@@ -24,7 +24,7 @@ interface BudgetState {
   fetchCategories: () => Promise<void>;
   fetchTransactions: () => Promise<void>;
   addTransaction: (dto: CreateTransactionDto) => Promise<void>;
-  removeTransaction: (id: string) => void; // lokal saja, BE belum punya endpoint hapus
+  removeTransaction: (id: string) => Promise<void>; // lokal saja, BE belum punya endpoint hapus
   updateProfile: (profile: Partial<UserProfile>) => void;
   toggleNotification: (key: keyof NotificationSettingsState) => void;
 }
@@ -135,7 +135,9 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   },
 
   // hapus transaksi dan kembalikan pengaruhnya ke ringkasan
-  removeTransaction: (id) =>
+  removeTransaction: async (id) => {
+    await TransactionService.deleteTransaction(id);
+
     set((state) => {
       const tx = state.transactions.find((t) => t.id === id);
       if (!tx) return state;
@@ -152,13 +154,13 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
           monthlyExpense: Math.max(0, state.summary.monthlyExpense - expense),
           monthlyBudgetSpent: spent,
           monthlyBudgetPercent: Math.min(
-            100,
-            Math.round((spent / state.summary.monthlyBudgetLimit) * 100)
+            100, Math.round((spent / state.summary.monthlyBudgetLimit) * 100)
           ),
         },
         toastMessage: 'Transaksi berhasil dihapus!',
       };
-    }),
+    });
+  },
 
   updateProfile: (updated) =>
     set((state) => ({
