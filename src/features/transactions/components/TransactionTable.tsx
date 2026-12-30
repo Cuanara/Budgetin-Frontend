@@ -28,8 +28,8 @@ const TransactionTable = ({ rows, onSelect, filtered = false }: Props) => {
       />
     ) : (
       <TransactionEmptyState
-        title="Belum ada transaksi"
-        description="Transaksi yang kamu catat akan muncul di sini."
+        title="Tidak ada Riwayat transaksi"
+        description=""
       />
     )
   }

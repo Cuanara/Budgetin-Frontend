@@ -5,7 +5,6 @@ import Toast from '../components/ui/Toast'
 import { TransactionRowsSkeleton } from '../components/skeleton/PageSkeletons'
 import { useReportDownload } from '../features/reports/hooks/useReportDownload'
 import { resolveReportPeriod } from '../features/reports/period'
-import TransactionEmptyState from '../features/transactions/components/TransactionEmptyState'
 import TransactionFilterModal from '../features/transactions/components/TransactionFilterModal'
 import TransactionTable from '../features/transactions/components/TransactionTable'
 import {
@@ -44,19 +43,6 @@ const Transactions = () => {
       {history.activeCategory && ` · ${history.activeCategory}`}
     </span>
   )
-
-  // Tampilan kosong: akun belum punya transaksi sama sekali (sesuai desain Figma)
-  if (!history.loading && !history.hasTransactions) {
-    return (
-      <div className="w-full min-w-0 space-y-4 sm:space-y-5">
-        <PageHeader title="Riwayat Transaksi" />
-        <TransactionEmptyState
-          title="Tidak ada Riwayat transaksi"
-          description="Riwayat Transaksi tidak tersedia."
-        />
-      </div>
-    )
-  }
 
   return (
     <div className="w-full min-w-0 space-y-4 sm:space-y-5">
@@ -103,7 +89,7 @@ const Transactions = () => {
           </h2>
 
           <div className="ml-auto flex min-w-0 items-center gap-2">
-            <div className="min-w-0 sm:hidden">{countBadge}</div>
+            {history.hasTransactions && <div className='min-w-0 sm:hidden'>{countBadge}</div>}
 
             <button
               type="button"
@@ -155,7 +141,7 @@ const Transactions = () => {
             ))}
           </div>
 
-          <div className="hidden min-w-0 sm:block">{countBadge}</div>
+          {history.hasTransactions && <div className='hidden min-w-0 sm:block'>{countBadge}</div>}
         </div>
 
         {/* List Transaksi */}
