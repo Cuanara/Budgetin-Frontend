@@ -13,6 +13,53 @@ import { apiClient } from './apiClient'
 const TYPE_MAP: Record<string, NotificationType> = {
   WishlistDelayEnded: 'delayEnd',
   wishlist_delay_ended: 'delayEnd',
+  WishlistDelayReminderz: 'delayReminder',
+  wishlist_delay_reminder: 'delayReminder',
+  WishlistDelayStarted: 'delayStart',
+  wishlist_delay_started: 'delayStart',
+  delayEnd: 'delayEnd',
+  delayReminder: 'delayReminder',
+  delayStart: 'delayStart',
+  balance: 'balance',
+  balance_sufficient: 'balance',
+  wishlist_balance_sufficient: 'balance',
+  WishlistBalanceSufficient: 'balance',
+  transaction: 'transaction',
+  transaction_success: 'transaction',
+  transaction_created: 'transaction',
+  TransactionCreated: 'transaction',
+  TransactionSuccess: 'transaction',
+  budget: 'budget',
+}
+
+function resolveType(
+  rawType: string,
+  title?: string,
+  message?: string,
+): NotificationType {
+  if (TYPE_MAP[rawType]) return TYPE_MAP[rawType]
+
+  const key = rawType.toLowerCase()
+  if (key.includes('transaction') || key.includes('transaksi')) return 'transaction'
+  if (key.includes('balance') || key.includes('saldo')) return 'balance'
+  if (key.includes('delay') || key.includes('tunda')) {
+    if (key.includes('start') || key.includes('mulai')) return 'delayStart'
+    if (key.includes('remind') || key.includes('ingat')) return 'delayReminder'
+    return 'delayEnd'
+  }
+  if (key.includes('budget')) return 'budget'
+
+  const text = `${title ?? ''} ${message ?? ''}`.toLowerCase()
+  if (text.includes('transaksi')) return 'transaction'
+  if (text.includes('saldo sudah cukup') || text.includes('checkout')) return 'balance'
+  if (text.includes('masa tunda')) {
+    if (text.includes('dimulai')) return 'delayStart'
+    if (text.includes('pengingat') || text.includes('hampir')) return 'delayReminder'
+    return 'delayEnd'
+  }
+  if (text.includes('budget')) return 'budget'
+
+  return 'general'
 }
 
 const DEFAULT_TITLE: Record<NotificationType, string> = {
@@ -31,7 +78,7 @@ const startOfDay = (d: Date) =>
 
 function toAppNotification(n: ApiNotification): AppNotification {
   const created = new Date(n.created_at)
-  const type = TYPE_MAP[n.type] ?? 'general'
+  const type = resolveType(n.type, n.data?.title, n.data?.message)
   const daysAgo = Math.max(
     0,
     Math.round((startOfDay(new Date()) - startOfDay(created)) / 86_400_000),
@@ -50,7 +97,7 @@ function toAppNotification(n: ApiNotification): AppNotification {
 
 // notifikasi yang masuk lewat WebSocket: baru saja dibuat, belum dibaca
 export function fromBroadcast(p: BroadcastNotificationPayload): AppNotification {
-  const type = TYPE_MAP[p.type] ?? 'general'
+  const type = resolveType(p.type, p.title, p.message)
   const now = new Date()
 
   return {
